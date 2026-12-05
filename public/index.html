@@ -5,17 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Hill Climb Multiplayer</title>
 <link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="car.png">
+<link rel="preload" as="image" href="wheel.png">
+<link rel="preload" as="image" href="surface.png">
 </head>
 <body>
-<header><b>HILL CLIMB</b><span id="connection">Connecting...</span></header>
+<header>
+  <b>HILL CLIMB</b>
+  <span id="connection">Connecting...</span>
+</header>
+
 <main>
   <canvas id="game"></canvas>
-  <div id="hud"><span id="position">Players: 1</span><span id="distance">Distance: 0 m</span></div>
+
+  <div id="hud">
+    <span id="position">Players: 1</span>
+    <span id="distance">Distance: 0 m</span>
+  </div>
+
   <div id="controls">
     <button id="brake">BRAKE</button>
     <button id="gas">GAS</button>
   </div>
 </main>
+
 <footer>Reach the finish first! · Use GAS and BRAKE to control your car</footer>
 <script src="client.js"></script>
 </body>
