@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hill-climb-multiplayer",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "durable_objects": {
+    "bindings": [
+      {"name": "RACE_ROOM", "class_name": "RaceRoom"}
+    ]
+  },
+  "migrations": [
+    {"tag": "v1", "new_sqlite_classes": ["RaceRoom"]}
+  ],
+  "workers_dev": true
+}
