@@ -10,6 +10,22 @@
 <link rel="preload" as="image" href="surface.png">
 </head>
 <body>
+<div id="mainMenu">
+  <div class="menu-panel">
+    <div class="menu-subtitle">WELCOME TO</div>
+    <h1>HILL CLIMB</h1>
+    <h2>MULTIPLAYER</h2>
+    <div class="menu-car">🏎️</div>
+    <label for="playerName">PLAYER NAME</label>
+    <input id="playerName" maxlength="16" value="Racer"
+           placeholder="Enter your name" autocomplete="nickname">
+    <button id="playGame" class="menu-play">PLAY</button>
+    <div class="menu-divider">OR</div>
+    <button id="googleLogin" class="auth-button">Continue with Google</button>
+    <button id="facebookLogin" class="auth-button">Continue with Facebook</button>
+    <p id="loginNote">Google/Facebook login setup required</p>
+  </div>
+</div>
 <header>
   <b>HILL CLIMB</b>
   <span id="connection">Connecting...</span>

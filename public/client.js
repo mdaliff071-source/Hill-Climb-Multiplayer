@@ -43,7 +43,7 @@ function connect() {
 
   ws.onerror = () => ws.close();
 }
-connect();
+// Connection starts when the player presses PLAY.
 
 function terrain(px) {
   return 430 - Math.sin(px * .003) * 65
@@ -232,3 +232,30 @@ function frame(t) {
 }
 
 requestAnimationFrame(frame);
+
+
+/* MAIN MENU ACTIONS */
+const playButton = document.getElementById("playGame");
+const playerNameInput = document.getElementById("playerName");
+const mainMenu = document.getElementById("mainMenu");
+
+playButton.addEventListener("click", () => {
+  const enteredName = playerNameInput.value.trim().slice(0, 16);
+  name = enteredName || "Racer";
+  playerNameInput.value = name;
+  mainMenu.style.display = "none";
+  playButton.disabled = true;
+  connect();
+});
+
+document.getElementById("googleLogin").addEventListener("click", () => {
+  alert("Google login is not configured yet. You can play using your player name.");
+});
+
+document.getElementById("facebookLogin").addEventListener("click", () => {
+  alert("Facebook login is not configured yet. You can play using your player name.");
+});
+
+playerNameInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") playButton.click();
+});
