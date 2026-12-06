@@ -30,7 +30,7 @@ function connect() {
   ws.onopen = () => {
     connection.textContent = "Connected";
     connection.style.color = "#7dff9b";
-    ws.send(JSON.stringify({type:"join",name,carIndex}));
+    ws.send(JSON.stringify({type:"join",name,carIndex,stageIndex}));
   };
 
   ws.onmessage = e => {
@@ -239,7 +239,7 @@ function frame(t) {
     const otherGround = terrain(p.x);
 
     if (sx > -100 && sx < w + 100) {
-      drawCar(sx,otherGround,p.angle||0,p.name||"Racer",p.carIndex||0);
+      if ((p.stageIndex || 0) === stageIndex) drawCar(sx,otherGround,p.angle||0,p.name||"Racer",p.carIndex||0);
     }
   }
 
@@ -254,7 +254,7 @@ function frame(t) {
    if(screenX>-30&&screenX<w+30&&coinImg.complete&&coinImg.naturalWidth>0)ctx.drawImage(coinImg,screenX-13,coinY-13,26,26);
   }
 
-  positionText.textContent = `Players: ${players.length || 1}`;
+  positionText.textContent = `Players: ${players.filter(p => (p.stageIndex || 0) === stageIndex).length || 1}`;
   distanceText.textContent = `Distance: ${Math.floor(x / 10)} m`;
 
   // Keep the existing multiplayer message format.
@@ -262,7 +262,7 @@ function frame(t) {
     lastSend = t;
     ws.send(JSON.stringify({
       type: "input",
-      player: {x, y, angle, speed, carIndex}
+      player: {x, y, angle, speed, carIndex, stageIndex}
     }));
   }
 

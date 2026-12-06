@@ -30,7 +30,7 @@ export class RaceRoom extends DurableObject {
 
     const id = crypto.randomUUID();
     const player = {
-      id, name: "Racer",
+      id, name: "Racer", stageIndex: 0, carIndex: 0,
       x: 100, y: 0, angle: 0,
       speed: 0, color: ["#ffbd35","#48d9ed","#ff6688","#9a83ff"][this.players.size % 4]
     };
@@ -42,14 +42,14 @@ export class RaceRoom extends DurableObject {
         const p = this.players.get(id);
         if (!p) return;
         if (msg.type === "join") {
-          p.player.name=String(msg.name||"Racer").slice(0,16);p.player.carIndex=Math.max(0,Math.min(4,Number(msg.carIndex)||0));
+          p.player.name=String(msg.name||"Racer").slice(0,16);p.player.carIndex=Math.max(0,Math.min(4,Number(msg.carIndex)||0));p.player.stageIndex=Math.max(0,Math.min(4,Number(msg.stageIndex)||0));
         }
         if (msg.type === "input") {
           const d = msg.player || {};
           p.player.x = Math.max(0, Math.min(100000, Number(d.x) || 0));
           p.player.y = Math.max(-1000, Math.min(3000, Number(d.y) || 0));
           p.player.angle = Number(d.angle) || 0;
-          p.player.speed=Number(d.speed)||0;p.player.carIndex=Math.max(0,Math.min(4,Number(d.carIndex)||0));
+          p.player.speed=Number(d.speed)||0;p.player.carIndex=Math.max(0,Math.min(4,Number(d.carIndex)||0));p.player.stageIndex=Math.max(0,Math.min(4,Number(d.stageIndex)||0));
         }
       } catch {}
     });

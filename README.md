@@ -19,3 +19,12 @@ Mobile-friendly 2D side-view multiplayer racing prototype.
 The Worker URL is also the game URL. The client connects to `/ws` on the same domain.
 
 This is an early multiplayer prototype. Player positions are shared, while car physics are currently client-side.
+
+
+## Latest game update
+- Five selectable environments: Green Hills, Desert Run, Snow Peaks, Lava Ridge, and Night Valley.
+- Five selectable vehicles are packed in `public/cars.png` as a 5-frame horizontal sprite sheet (each frame is 80×64 px).
+- The gold collectible is `public/coin.png` (64×64 px).
+- Coin balance and per-stage collected coins are saved in the browser's local storage.
+- Selected car and stage are sent to the multiplayer room; players in different stages are not drawn together.
+- Choose a stage and car from the main menu before pressing PLAY.
