@@ -20,11 +20,14 @@ let coinBalance=Math.max(0,Number(localStorage.getItem("hcm_coins")||0));
 let collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));
 const coinCountText=document.getElementById("coinCount"),stageNameText=document.getElementById("stageName");
 coinCountText.textContent="🪙 "+coinBalance;stageNameText.textContent=stageNames[stageIndex];
-stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;speed=0;angle=0;});
+stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;speed=0;angle=0;fuel=100;gameOver=false;collectedFuelIds.clear();gameOverlay.hidden=true;updateFuelHud();});
 carSelect.addEventListener("change",()=>{carIndex=Number(carSelect.value)||0;localStorage.setItem("hcm_car",String(carIndex));updateGaragePreview();});
 
 let ws, myId = null, players = [], x = 100, y = 0, pingTimer = null, pingStarted = 0;
-let speed = 0, angle = 0, gas = false, brake = false;
+let speed = 0, angle = 0, gas = false, brake = false, fuel = 100, gameOver = false;
+const fuelBar=document.getElementById("fuelBar"),fuelText=document.getElementById("fuelText"),gameOverlay=document.getElementById("gameOverlay");
+const collectedFuelIds=new Set();
+function updateFuelHud(){fuelBar.value=fuel;fuelText.textContent=Math.ceil(fuel)+"%";fuelBar.classList.toggle("low-fuel",fuel<=25);}
 let lastSend = 0, cameraX = 0, name = "Racer";
 
 function connect() {
@@ -206,8 +209,9 @@ function frame(t) {
   const dt = Math.min(.04, (t - (frame.last || t)) / 1000);
   frame.last = t;
 
-  if (gas) speed += 260 * dt;
-  if (brake) speed -= 300 * dt;
+  if (!gameOver && gas && fuel>0){speed += 260 * dt;fuel=Math.max(0,fuel-1.35*dt);}
+  if (!gameOver && brake) speed -= 300 * dt;
+  if(fuel<=0&&!gameOver){gameOver=true;gas=false;brake=false;gameOverlay.hidden=false;}
 
   speed *= Math.pow(.985, dt * 60);
   speed = Math.max(-90, Math.min(340, speed));
@@ -253,6 +257,15 @@ function frame(t) {
 
   // Local player.
   drawCar(x-cameraX,ground,angle,name,carIndex);
+  // Fuel cans refill the tank.
+  for(let i=0;i<5;i++){
+   const canX=900+i*900;if(collectedFuelIds.has(i))continue;
+   const canY=terrain(canX)-35;
+   if(Math.abs(x-canX)<28){collectedFuelIds.add(i);fuel=Math.min(100,fuel+32);continue;}
+   const sx=canX-cameraX;if(sx>-25&&sx<w+25){ctx.save();ctx.translate(sx,canY);ctx.fillStyle="#e94c43";ctx.fillRect(-8,-12,16,20);ctx.fillStyle="#ffd66b";ctx.fillRect(-4,-16,8,5);ctx.fillStyle="#fff3d2";ctx.fillRect(-4,-5,8,7);ctx.restore();}
+  }
+  updateFuelHud();
+
   // Twenty collectible coins per stage; collected coins stay saved.
   for(let i=0;i<20;i++){
    const coinX=320+i*240;if(collectedCoinIds.has(i))continue;
@@ -276,6 +289,8 @@ function frame(t) {
 
   requestAnimationFrame(frame);
 }
+
+document.getElementById("restartGame").addEventListener("click",()=>{x=100;y=0;speed=0;angle=0;fuel=100;gameOver=false;gas=false;brake=false;collectedFuelIds.clear();gameOverlay.hidden=true;updateFuelHud();});
 
 requestAnimationFrame(frame);
 

@@ -38,3 +38,5 @@ This is an early multiplayer prototype. Player positions are shared, while car p
 
 ## Automated checks
 GitHub Actions checks the browser client and Worker JavaScript syntax and runs project smoke tests whenever code is pushed or a pull request is opened.
+
+- Fuel drains while accelerating; red fuel cans on the road refill the tank. When fuel runs out, the player can restart the run.

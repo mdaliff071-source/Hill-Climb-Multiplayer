@@ -64,7 +64,10 @@
     <span id="coinCount">🪙 0</span>
     <span id="stageName">Green Hills</span>
     <span id="ping">Ping: -- ms</span>
+    <div id="fuelHud"><label for="fuelBar">FUEL</label><progress id="fuelBar" max="100" value="100"></progress><span id="fuelText">100%</span></div>
   </div>
+
+  <div id="gameOverlay" hidden><section><strong id="gameOverlayTitle">OUT OF FUEL</strong><p id="gameOverlayText">Collect fuel cans to keep driving.</p><button id="restartGame" type="button">RESTART</button></section></div>
 
   <div id="controls">
     <button id="brake">BRAKE</button>
