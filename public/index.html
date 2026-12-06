@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Hill Climb Multiplayer</title>
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="image" href="car.png">
@@ -18,13 +18,23 @@
     <h1>HILL CLIMB</h1>
     <h2>MULTIPLAYER</h2>
     <div class="menu-car">🏎️</div>
+    <p class="menu-tagline">RACE • EXPLORE • COLLECT</p>
     <label for="playerName">PLAYER NAME</label>
     <input id="playerName" maxlength="16" value="Racer"
            placeholder="Enter your name" autocomplete="nickname">
     <label for="stageSelect">SELECT STAGE</label>
-    <select id="stageSelect"><option value="0">1 · Green Hills</option><option value="1">2 · Desert Run</option><option value="2">3 · Snow Peaks</option><option value="3">4 · Lava Ridge</option><option value="4">5 · Night Valley</option></select>
+    <select id="stageSelect" aria-label="Choose racing stage"><option value="0">1 · Green Hills</option><option value="1">2 · Desert Run</option><option value="2">3 · Snow Peaks</option><option value="3">4 · Lava Ridge</option><option value="4">5 · Night Valley</option></select>
+    <div id="stagePreview" class="stage-preview" data-stage="0" aria-live="polite">
+      <span class="preview-kicker">STAGE PREVIEW</span>
+      <strong id="stagePreviewName">Green Hills</strong>
+      <small id="stagePreviewDescription">Rolling green slopes and sunny skies.</small>
+    </div>
     <label for="carSelect">SELECT CAR</label>
-    <select id="carSelect"><option value="0">Red Buggy</option><option value="1">Blue Pickup</option><option value="2">Yellow Rally</option><option value="3">Green Monster</option><option value="4">Purple X-Racer</option></select>
+    <select id="carSelect" aria-label="Choose your car"><option value="0">Red Buggy</option><option value="1">Blue Pickup</option><option value="2">Yellow Rally</option><option value="3">Green Monster</option><option value="4">Purple X-Racer</option></select>
+    <div class="garage-preview">
+      <div id="carPreview" class="car-preview" role="img" aria-label="Red Buggy preview"></div>
+      <span id="carPreviewName">RED BUGGY</span>
+    </div>
     <button id="playGame" class="menu-play">PLAY</button>
     <div class="menu-divider">OR</div>
     <button id="googleLogin" class="auth-button">Continue with Google</button>
@@ -54,6 +64,7 @@
     <span id="distance">Distance: 0 m</span>
     <span id="coinCount">🪙 0</span>
     <span id="stageName">Green Hills</span>
+    <span id="ping">Ping: -- ms</span>
   </div>
 
   <div id="controls">
@@ -62,7 +73,7 @@
   </div>
 </main>
 
-<footer>Reach the finish first! · Use GAS and BRAKE to control your car</footer>
+<footer>Collect coins · Choose a stage · Race with other players</footer>
 <script src="client.js"></script>
 
 <script type="module">

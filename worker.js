@@ -41,6 +41,7 @@ export class RaceRoom extends DurableObject {
         const msg = JSON.parse(e.data);
         const p = this.players.get(id);
         if (!p) return;
+        if (msg.type === "ping") { server.send(JSON.stringify({type:"pong",sent:msg.sent})); return; }
         if (msg.type === "join") {
           p.player.name=String(msg.name||"Racer").slice(0,16);p.player.carIndex=Math.max(0,Math.min(4,Number(msg.carIndex)||0));p.player.stageIndex=Math.max(0,Math.min(4,Number(msg.stageIndex)||0));
         }

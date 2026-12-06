@@ -28,3 +28,9 @@ This is an early multiplayer prototype. Player positions are shared, while car p
 - Coin balance and per-stage collected coins are saved in the browser's local storage.
 - Selected car and stage are sent to the multiplayer room; players in different stages are not drawn together.
 - Choose a stage and car from the main menu before pressing PLAY.
+
+
+## Garage and connection display
+- The main menu includes a live preview for all five stages and the selected car sprite.
+- The HUD shows the current stage, saved coin balance, player count, distance, and measured WebSocket round-trip ping.
+- Ping is measured from the browser to the Cloudflare Worker; it is not a direct player-to-player measurement.

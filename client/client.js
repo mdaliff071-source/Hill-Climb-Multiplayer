@@ -8,18 +8,22 @@ const distanceText = document.getElementById("distance");
 const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image();
 surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";
 const stageNames=["Green Hills","Desert Run","Snow Peaks","Lava Ridge","Night Valley"];
+const stageDescriptions=["Rolling green slopes and sunny skies.","Warm dunes and long desert climbs.","Icy peaks with pale blue skies.","Glowing ridges beneath a volcanic sunset.","A quiet night run under a blue moon."];
+const carNames=["RED BUGGY","BLUE PICKUP","YELLOW RALLY","GREEN MONSTER","PURPLE X-RACER"];
+const stagePreview=document.getElementById("stagePreview"),stagePreviewName=document.getElementById("stagePreviewName"),stagePreviewDescription=document.getElementById("stagePreviewDescription"),carPreview=document.getElementById("carPreview"),carPreviewName=document.getElementById("carPreviewName");
+function updateGaragePreview(){stagePreview.dataset.stage=String(stageIndex);stagePreviewName.textContent=stageNames[stageIndex];stagePreviewDescription.textContent=stageDescriptions[stageIndex];carPreview.style.backgroundPosition=(carIndex*25)+"% center";carPreviewName.textContent=carNames[carIndex];carPreview.setAttribute("aria-label",carNames[carIndex]+" preview");}
 const stageSelect=document.getElementById("stageSelect"),carSelect=document.getElementById("carSelect");
 let stageIndex=Math.max(0,Math.min(4,Number(localStorage.getItem("hcm_stage")||0)));
 let carIndex=Math.max(0,Math.min(4,Number(localStorage.getItem("hcm_car")||0)));
-stageSelect.value=String(stageIndex);carSelect.value=String(carIndex);
+stageSelect.value=String(stageIndex);carSelect.value=String(carIndex);updateGaragePreview();
 let coinBalance=Math.max(0,Number(localStorage.getItem("hcm_coins")||0));
 let collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));
 const coinCountText=document.getElementById("coinCount"),stageNameText=document.getElementById("stageName");
 coinCountText.textContent="🪙 "+coinBalance;stageNameText.textContent=stageNames[stageIndex];
-stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];x=100;speed=0;angle=0;});
-carSelect.addEventListener("change",()=>{carIndex=Number(carSelect.value)||0;localStorage.setItem("hcm_car",String(carIndex));});
+stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;speed=0;angle=0;});
+carSelect.addEventListener("change",()=>{carIndex=Number(carSelect.value)||0;localStorage.setItem("hcm_car",String(carIndex));updateGaragePreview();});
 
-let ws, myId = null, players = [], x = 100, y = 0;
+let ws, myId = null, players = [], x = 100, y = 0, pingTimer = null, pingStarted = 0;
 let speed = 0, angle = 0, gas = false, brake = false;
 let lastSend = 0, cameraX = 0, name = "Racer";
 
@@ -29,6 +33,8 @@ function connect() {
 
   ws.onopen = () => {
     connection.textContent = "Connected";
+    if(pingTimer)clearInterval(pingTimer);
+    pingTimer=setInterval(()=>{if(ws&&ws.readyState===1){pingStarted=performance.now();ws.send(JSON.stringify({type:"ping",sent:pingStarted}));}},2000);
     connection.style.color = "#7dff9b";
     ws.send(JSON.stringify({type:"join",name,carIndex,stageIndex}));
   };
@@ -38,10 +44,12 @@ function connect() {
       const m = JSON.parse(e.data);
       if (m.type === "welcome") myId = m.id;
       if (m.type === "state") players = m.players || [];
+      if (m.type === "pong" && pingStarted){const ping=Math.max(0,Math.round(performance.now()-pingStarted));document.getElementById("ping").textContent="Ping: "+ping+" ms";pingStarted=0;}
     } catch {}
   };
 
   ws.onclose = () => {
+    if(pingTimer){clearInterval(pingTimer);pingTimer=null;}
     connection.textContent = "Disconnected - reconnecting";
     connection.style.color = "#ff8888";
     setTimeout(connect, 2500);

@@ -269,3 +269,45 @@ header {
 }
 
 #stageSelect,#carSelect{width:100%;height:44px;margin-top:6px;padding:0 12px;border:2px solid #66849e;border-radius:11px;background:#fff;color:#172033;font-size:15px;font-weight:bold}#hud{gap:8px;flex-wrap:wrap;align-items:center}#hud span{padding:5px 8px;border-radius:8px;background:#14263dcc}
+
+
+/* Garage and stage preview */
+.menu-tagline{margin:0 0 8px;color:#9ecde7;font-size:10px;font-weight:800;letter-spacing:3px}
+.stage-preview{display:flex;flex-direction:column;gap:5px;margin-top:10px;padding:13px 14px;border:1px solid #ffffff35;border-radius:14px;text-align:left;background:linear-gradient(120deg,#286b43,#8bbd55);transition:background .2s}
+.stage-preview[data-stage="1"]{background:linear-gradient(120deg,#9a5c2e,#e8bd72)}
+.stage-preview[data-stage="2"]{background:linear-gradient(120deg,#647f91,#d9eff7);color:#14263b}
+.stage-preview[data-stage="3"]{background:linear-gradient(120deg,#532d50,#d65e43)}
+.stage-preview[data-stage="4"]{background:linear-gradient(120deg,#111b43,#586b9d)}
+.preview-kicker{font-size:9px;letter-spacing:2px;font-weight:800;opacity:.78}
+#stagePreviewName{font-size:17px}
+#stagePreviewDescription{font-size:11px;line-height:1.4;opacity:.9}
+.garage-preview{display:flex;align-items:center;justify-content:center;gap:12px;min-height:86px;margin-top:10px;padding:9px;border-radius:14px;background:linear-gradient(180deg,#213b56,#132337);border:1px solid #ffffff26}
+.car-preview{width:140px;height:64px;background-image:url("cars.png");background-repeat:no-repeat;background-size:500% 100%;background-position:0% center}
+#carPreviewName{min-width:90px;color:#ffcf62;font-size:11px;font-weight:900;letter-spacing:1px}
+#ping{font-variant-numeric:tabular-nums}
+#fullscreenToggle{width:auto;height:34px;padding:0 10px;border:1px solid #ffffff40;border-radius:9px;background:#243d58;color:#fff;font-size:12px}
+#controls button{box-shadow:0 5px 16px #0005}
+#gas{background:#a8e46c}
+#hud span{font-size:12px;backdrop-filter:blur(5px)}
+#mainMenu select:focus-visible,#mainMenu input:focus-visible,#mainMenu button:focus-visible,button:focus-visible{outline:3px solid #ffe18a;outline-offset:2px}
+@media(max-width:520px){
+  header{height:44px;padding:7px 10px}
+  header b{font-size:13px;letter-spacing:1px}
+  #fullscreenToggle{font-size:11px;margin-left:0}
+  main{height:calc(100dvh - 70px)}
+  #hud{top:8px;left:8px;right:8px;justify-content:flex-start}
+  #hud span{font-size:10px;padding:5px 7px}
+  #controls{bottom:max(14px,env(safe-area-inset-bottom));padding:0 14px}
+  #controls button{width:104px;height:62px;font-size:15px}
+  footer{height:26px;padding:7px 4px;font-size:9px}
+  .menu-panel{padding:18px 17px}
+}
+@media(max-height:650px){
+  #mainMenu{align-items:flex-start}
+  .menu-panel{padding:14px 18px}
+  .menu-car{margin:4px 0;font-size:34px}
+  .stage-preview{padding:9px 12px;margin-top:7px}
+  .garage-preview{min-height:70px}
+  .car-preview{height:54px}
+  #mainMenu button{margin-top:8px;height:44px}
+}
