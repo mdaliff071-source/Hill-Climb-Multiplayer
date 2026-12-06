@@ -1,4 +1,4 @@
-cnnst canvas = document.getElementById("game");
+const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const connection = document.getElementById("connection");
 const positionText = document.getElementById("position");
