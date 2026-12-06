@@ -147,11 +147,12 @@ function drawTerrain(w, h) {
   // Clip and draw the actual surface.png texture along the curved road.
   ctx.beginPath();
   for (let px = start; px <= end; px += step) {
-    if (px === start) ctx.moveTo(px, terrain(px) - 2);
-    else ctx.lineTo(px, terrain(px) - 2);
+    if (px === start) ctx.moveTo(px, terrain(px) - 1);
+    else ctx.lineTo(px, terrain(px) - 1);
   }
   for (let px = end; px >= start; px -= step) {
-    ctx.lineTo(px, terrain(px) + 13);
+    // surface.png is only 10px tall; never tile it vertically.
+    ctx.lineTo(px, terrain(px) + 8);
   }
   ctx.closePath();
 
