@@ -16,6 +16,7 @@ surfaceImg.src = "surface.png";
 let ws, myId = null, players = [], x = 100, y = 0;
 let speed = 0, angle = 0, gas = false, brake = false;
 let lastSend = 0, cameraX = 0, name = "Racer";
+let surfacePattern = null;
 
 function connect() {
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -118,60 +119,82 @@ function drawCar(px, groundY, a, label) {
   ctx.fillText(label, px, groundY - 40);
 }
 
-// Draw ground below the surface.
-function drawTerrain(w, h) {
+// Drawfunction drawTerrain(w, h) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  const start = Math.floor(cameraX / 6) * 6;
-  const end = cameraX + w + 12;
-  const step = 6;
-  const depth = Math.max(24, h);
+  const start = Math.floor(cameraX / 8) * 8;
+  const end = cameraX + w + 16;
+  const step = 8;
 
-  // One continuous dirt shape: no repeated PNG tile seams.
+  // Continuous dirt body beneath the road.
   ctx.beginPath();
-  ctx.moveTo(start, h + 100);
+  ctx.moveTo(start, h + 80);
   for (let px = start; px <= end; px += step) {
-    ctx.lineTo(px, terrain(px));
+    ctx.lineTo(px, terrain(px) + 12);
   }
-  ctx.lineTo(end, h + 100);
+  ctx.lineTo(end, h + 80);
   ctx.closePath();
 
-  const dirt = ctx.createLinearGradient(0, 430, 0, h + 100);
+  const dirt = ctx.createLinearGradient(0, 420, 0, h + 80);
   dirt.addColorStop(0, "#87502b");
   dirt.addColorStop(1, "#63351f");
   ctx.fillStyle = dirt;
   ctx.fill();
 
-  // Smooth layered grass edge following the exact same curve.
-  ctx.beginPath();
-  for (let px = start; px <= end; px += step) {
-    if (px === start) ctx.moveTo(px, terrain(px));
-    else ctx.lineTo(px, terrain(px));
-  }
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = "#315d20";
-  ctx.lineWidth = 9;
-  ctx.stroke();
-
-  ctx.beginPath();
-  for (let px = start; px <= end; px += step) {
-    if (px === start) ctx.moveTo(px, terrain(px) - 1);
-    else ctx.lineTo(px, terrain(px) - 1);
-  }
-  ctx.strokeStyle = "#62b832";
-  ctx.lineWidth = 5;
-  ctx.stroke();
-
+  // Clip the real surface PNG to the curved road shape.
   ctx.beginPath();
   for (let px = start; px <= end; px += step) {
     if (px === start) ctx.moveTo(px, terrain(px) - 2);
     else ctx.lineTo(px, terrain(px) - 2);
   }
+  for (let px = end; px >= start; px -= step) {
+    ctx.lineTo(px, terrain(px) + 13);
+  }
+  ctx.closePath();
+
+  if (surfaceImg.complete && surfaceImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.clip();
+    if (!surfacePattern) {
+      surfacePattern = ctx.createPattern(surfaceImg, "repeat");
+      if (surfacePattern && typeof DOMMatrix !== "undefined" &&
+          typeof surfacePattern.setTransform === "function") {
+        surfacePattern.setTransform(new DOMMatrix([1, 0, 0, 1.5, 0, 0]));
+      }
+    }
+    if (surfacePattern) {
+      ctx.fillStyle = surfacePattern;
+      ctx.fillRect(start, 0, end - start, h + 80);
+    }
+    ctx.restore();
+  } else {
+    // Safe fallback until the PNG finishes loading.
+    ctx.strokeStyle = "#62b832";
+    ctx.lineWidth = 8;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (let px = start; px <= end; px += step) {
+      if (px === start) ctx.moveTo(px, terrain(px));
+      else ctx.lineTo(px, terrain(px));
+    }
+    ctx.stroke();
+  }
+
+  // Soft grass highlight hides tiny tile-edge differences.
+  ctx.beginPath();
+  for (let px = start; px <= end; px += step) {
+    if (px === start) ctx.moveTo(px, terrain(px) - 1);
+    else ctx.lineTo(px, terrain(px) - 1);
+  }
   ctx.strokeStyle = "#a5e85b";
   ctx.lineWidth = 1.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
   ctx.stroke();
+
+  ctx.restore();
+}roke();
 
   ctx.restore();
 }
