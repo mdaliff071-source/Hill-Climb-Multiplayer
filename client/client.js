@@ -16,6 +16,7 @@ surfaceImg.src = "surface.png";
 let ws, myId = null, players = [], x = 100, y = 0;
 let speed = 0, angle = 0, gas = false, brake = false;
 let lastSend = 0, cameraX = 0, name = "Racer";
+let surfacePattern = null;
 
 function connect() {
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -118,55 +119,78 @@ function drawCar(px, groundY, a, label) {
   ctx.fillText(label, px, groundY - 40);
 }
 
-// Draw ground below the surface.
+// Draw terrain with the curved surface PNG.
 function drawTerrain(w, h) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  const start = Math.floor(cameraX / 70) * 70;
-  const end = cameraX + w + 100;
+  const start = Math.floor(cameraX / 8) * 8;
+  const end = cameraX + w + 16;
+  const step = 8;
 
-  ctx.fillStyle = "#75401f";
+  // Continuous dirt body beneath the road.
   ctx.beginPath();
-  ctx.moveTo(start, h);
-
-  for (let px = start; px <= end; px += 8) {
-    ctx.lineTo(px, terrain(px) + 8);
+  ctx.moveTo(start, h + 80);
+  for (let px = start; px <= end; px += step) {
+    ctx.lineTo(px, terrain(px) + 12);
   }
-
-  ctx.lineTo(end, h);
+  ctx.lineTo(end, h + 80);
   ctx.closePath();
+
+  const dirt = ctx.createLinearGradient(0, 420, 0, h + 80);
+  dirt.addColorStop(0, "#87502b");
+  dirt.addColorStop(1, "#63351f");
+  ctx.fillStyle = dirt;
   ctx.fill();
 
-  // Repeat surface.png along the curved road.
-  if (surfaceImg.complete && surfaceImg.naturalWidth > 0) {
-    for (let px = start; px <= end; px += 70) {
-      const mid = px + 35;
-      const ground = terrain(mid);
-      const slope = Math.atan(
-        (terrain(mid + 5) - terrain(mid - 5)) / 10
-      );
+  // Clip and draw the actual surface.png texture along the curved road.
+  ctx.beginPath();
+  for (let px = start; px <= end; px += step) {
+    if (px === start) ctx.moveTo(px, terrain(px) - 2);
+    else ctx.lineTo(px, terrain(px) - 2);
+  }
+  for (let px = end; px >= start; px -= step) {
+    ctx.lineTo(px, terrain(px) + 13);
+  }
+  ctx.closePath();
 
-      ctx.save();
-      ctx.translate(mid, ground + 5);
-      ctx.rotate(slope);
-      ctx.drawImage(surfaceImg, -50, -5, 100, 10);
-      ctx.restore();
+  if (surfaceImg.complete && surfaceImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.clip();
+    if (!surfacePattern) {
+      surfacePattern = ctx.createPattern(surfaceImg, "repeat");
     }
+    if (surfacePattern) {
+      ctx.fillStyle = surfacePattern;
+      ctx.fillRect(start, 0, end - start, h + 80);
+    }
+    ctx.restore();
   } else {
-    ctx.strokeStyle = "#65b832";
+    ctx.strokeStyle = "#62b832";
     ctx.lineWidth = 8;
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    for (let px = start; px <= end; px += 8) {
+    for (let px = start; px <= end; px += step) {
       if (px === start) ctx.moveTo(px, terrain(px));
       else ctx.lineTo(px, terrain(px));
     }
     ctx.stroke();
   }
 
+  // Small highlight on the grass edge.
+  ctx.beginPath();
+  for (let px = start; px <= end; px += step) {
+    if (px === start) ctx.moveTo(px, terrain(px) - 1);
+    else ctx.lineTo(px, terrain(px) - 1);
+  }
+  ctx.strokeStyle = "#a5e85b";
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
   ctx.restore();
 }
-
 function frame(t) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
@@ -184,7 +208,8 @@ function frame(t) {
   y = ground - 15;
 
   const slope = (terrain(x + 5) - terrain(x - 5)) / 10;
-  angle = Math.atan(slope);
+  const targetAngle = Math.max(-0.32, Math.min(0.32, Math.atan(slope)));
+  angle += (targetAngle - angle) * (1 - Math.exp(-dt * 10));
   cameraX = x - w * .32;
 
   ctx.clearRect(0, 0, w, h);
