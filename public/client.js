@@ -214,7 +214,7 @@ function frame(t) {
   }
 
   // Local player.
-  drawCar(x - cameraX, ground, angle, "YOU");
+  drawCar(x - cameraX, ground, angle, name);
 
   positionText.textContent = `Players: ${players.length || 1}`;
   distanceText.textContent = `Distance: ${Math.floor(x / 10)} m`;
