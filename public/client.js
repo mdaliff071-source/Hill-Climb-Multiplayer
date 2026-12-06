@@ -123,57 +123,58 @@ function drawTerrain(w, h) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  const start = Math.floor(cameraX / 70) * 70;
-  const end = cameraX + w + 100;
-  const step = 4;
-  const roadDepth = 16;
+  const start = Math.floor(cameraX / 6) * 6;
+  const end = cameraX + w + 12;
+  const step = 6;
+  const depth = Math.max(24, h);
 
-  // Dirt below the road
-  ctx.fillStyle = "#75401f";
+  // One continuous dirt shape: no repeated PNG tile seams.
   ctx.beginPath();
-  ctx.moveTo(start, h);
+  ctx.moveTo(start, h + 100);
   for (let px = start; px <= end; px += step) {
-    ctx.lineTo(px, terrain(px) + roadDepth);
+    ctx.lineTo(px, terrain(px));
   }
-  ctx.lineTo(end, h);
+  ctx.lineTo(end, h + 100);
   ctx.closePath();
+
+  const dirt = ctx.createLinearGradient(0, 430, 0, h + 100);
+  dirt.addColorStop(0, "#87502b");
+  dirt.addColorStop(1, "#63351f");
+  ctx.fillStyle = dirt;
   ctx.fill();
 
-  // Continuous textured road following the hills
+  // Smooth layered grass edge following the exact same curve.
   ctx.beginPath();
   for (let px = start; px <= end; px += step) {
     if (px === start) ctx.moveTo(px, terrain(px));
     else ctx.lineTo(px, terrain(px));
   }
-  for (let px = end; px >= start; px -= step) {
-    ctx.lineTo(px, terrain(px) + roadDepth);
-  }
-  ctx.closePath();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#315d20";
+  ctx.lineWidth = 9;
+  ctx.stroke();
 
-  if (surfaceImg.complete && surfaceImg.naturalWidth > 0) {
-    ctx.save();
-    ctx.clip();
-    const pattern = ctx.createPattern(surfaceImg, "repeat");
-    if (pattern) {
-      ctx.fillStyle = pattern;
-      ctx.fillRect(start, 0, end - start, h);
-    }
-    ctx.restore();
-  } else {
-    ctx.strokeStyle = "#65b832";
-    ctx.lineWidth = roadDepth;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    for (let px = start; px <= end; px += step) {
-      if (px === start) ctx.moveTo(px, terrain(px) + roadDepth / 2);
-      else ctx.lineTo(px, terrain(px) + roadDepth / 2);
-    }
-    ctx.stroke();
+  ctx.beginPath();
+  for (let px = start; px <= end; px += step) {
+    if (px === start) ctx.moveTo(px, terrain(px) - 1);
+    else ctx.lineTo(px, terrain(px) - 1);
   }
+  ctx.strokeStyle = "#62b832";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  ctx.beginPath();
+  for (let px = start; px <= end; px += step) {
+    if (px === start) ctx.moveTo(px, terrain(px) - 2);
+    else ctx.lineTo(px, terrain(px) - 2);
+  }
+  ctx.strokeStyle = "#a5e85b";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 
   ctx.restore();
 }
-
 function frame(t) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
@@ -191,7 +192,8 @@ function frame(t) {
   y = ground - 15;
 
   const slope = (terrain(x + 5) - terrain(x - 5)) / 10;
-  angle = Math.atan(slope);
+  const targetAngle = Math.max(-0.32, Math.min(0.32, Math.atan(slope)));
+  angle += (targetAngle - angle) * (1 - Math.exp(-dt * 10));
   cameraX = x - w * .32;
 
   ctx.clearRect(0, 0, w, h);
