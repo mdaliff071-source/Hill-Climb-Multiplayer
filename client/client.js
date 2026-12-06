@@ -266,7 +266,42 @@ playerNameInput.addEventListener("keydown", event => {
 
 window.addEventListener("firebase-user", event => {
   const user = event.detail;
-  if (!user) return;
-  name = (user.displayName || user.email || "Racer").slice(0, 16);
-  playerNameInput.value = name;
+  const profile = document.getElementById("googleProfile");
+  const googleButton = document.getElementById("googleLogin");
+
+  if (user) {
+    name = (user.displayName || user.email || "Racer").slice(0, 16);
+    playerNameInput.value = name;
+    document.getElementById("googleAccountName").textContent =
+      user.displayName || "Google User";
+    document.getElementById("googleAccountEmail").textContent =
+      user.email || "";
+    profile.hidden = false;
+    googleButton.hidden = true;
+  } else {
+    profile.hidden = true;
+    googleButton.hidden = false;
+  }
+});
+
+document.getElementById("googleLogout").addEventListener("click", () => {
+  if (window.firebaseGoogleSignOut) window.firebaseGoogleSignOut();
+});
+
+const fullscreenButton = document.getElementById("fullscreenToggle");
+fullscreenButton.addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    alert("Fullscreen is not supported by this browser.");
+  }
+});
+
+document.addEventListener("fullscreenchange", () => {
+  fullscreenButton.textContent = document.fullscreenElement
+    ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
 });

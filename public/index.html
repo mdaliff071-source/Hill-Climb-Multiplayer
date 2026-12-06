@@ -22,6 +22,14 @@
     <button id="playGame" class="menu-play">PLAY</button>
     <div class="menu-divider">OR</div>
     <button id="googleLogin" class="auth-button">Continue with Google</button>
+    <div id="googleProfile" class="google-profile" hidden>
+      <div class="google-avatar">G</div>
+      <div class="google-details">
+        <strong id="googleAccountName">Google User</strong>
+        <small id="googleAccountEmail"></small>
+      </div>
+      <button id="googleLogout" type="button">Logout</button>
+    </div>
     <button id="facebookLogin" class="auth-button">Continue with Facebook</button>
     <p id="loginNote">Google/Facebook login setup required</p>
   </div>
@@ -29,6 +37,7 @@
 <header>
   <b>HILL CLIMB</b>
   <span id="connection">Connecting...</span>
+  <button id="fullscreenToggle" type="button">⛶ Fullscreen</button>
 </header>
 
 <main>
@@ -51,7 +60,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged
+  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -68,6 +77,14 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: "select_account" });
+
+window.firebaseGoogleSignOut = async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    alert("Logout failed: " + error.message);
+  }
+};
 
 window.firebaseGoogleSignIn = async () => {
   try {
