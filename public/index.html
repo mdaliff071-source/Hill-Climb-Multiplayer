@@ -8,6 +8,8 @@
 <link rel="preload" as="image" href="car.png">
 <link rel="preload" as="image" href="wheel.png">
 <link rel="preload" as="image" href="surface.png">
+<link rel="preload" as="image" href="cars.png">
+<link rel="preload" as="image" href="coin.png">
 </head>
 <body>
 <div id="mainMenu">
@@ -19,6 +21,10 @@
     <label for="playerName">PLAYER NAME</label>
     <input id="playerName" maxlength="16" value="Racer"
            placeholder="Enter your name" autocomplete="nickname">
+    <label for="stageSelect">SELECT STAGE</label>
+    <select id="stageSelect"><option value="0">1 · Green Hills</option><option value="1">2 · Desert Run</option><option value="2">3 · Snow Peaks</option><option value="3">4 · Lava Ridge</option><option value="4">5 · Night Valley</option></select>
+    <label for="carSelect">SELECT CAR</label>
+    <select id="carSelect"><option value="0">Red Buggy</option><option value="1">Blue Pickup</option><option value="2">Yellow Rally</option><option value="3">Green Monster</option><option value="4">Purple X-Racer</option></select>
     <button id="playGame" class="menu-play">PLAY</button>
     <div class="menu-divider">OR</div>
     <button id="googleLogin" class="auth-button">Continue with Google</button>
@@ -46,6 +52,8 @@
   <div id="hud">
     <span id="position">Players: 1</span>
     <span id="distance">Distance: 0 m</span>
+    <span id="coinCount">🪙 0</span>
+    <span id="stageName">Green Hills</span>
   </div>
 
   <div id="controls">

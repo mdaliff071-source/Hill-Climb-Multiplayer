@@ -5,13 +5,19 @@ const positionText = document.getElementById("position");
 const distanceText = document.getElementById("distance");
 
 // PNG assets
-const carImg = new Image();
-const wheelImg = new Image();
-const surfaceImg = new Image();
-
-carImg.src = "car.png";
-wheelImg.src = "wheel.png";
-surfaceImg.src = "surface.png";
+const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image();
+surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";
+const stageNames=["Green Hills","Desert Run","Snow Peaks","Lava Ridge","Night Valley"];
+const stageSelect=document.getElementById("stageSelect"),carSelect=document.getElementById("carSelect");
+let stageIndex=Math.max(0,Math.min(4,Number(localStorage.getItem("hcm_stage")||0)));
+let carIndex=Math.max(0,Math.min(4,Number(localStorage.getItem("hcm_car")||0)));
+stageSelect.value=String(stageIndex);carSelect.value=String(carIndex);
+let coinBalance=Math.max(0,Number(localStorage.getItem("hcm_coins")||0));
+let collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));
+const coinCountText=document.getElementById("coinCount"),stageNameText=document.getElementById("stageName");
+coinCountText.textContent="🪙 "+coinBalance;stageNameText.textContent=stageNames[stageIndex];
+stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];x=100;speed=0;angle=0;});
+carSelect.addEventListener("change",()=>{carIndex=Number(carSelect.value)||0;localStorage.setItem("hcm_car",String(carIndex));});
 
 let ws, myId = null, players = [], x = 100, y = 0;
 let speed = 0, angle = 0, gas = false, brake = false;
@@ -24,7 +30,7 @@ function connect() {
   ws.onopen = () => {
     connection.textContent = "Connected";
     connection.style.color = "#7dff9b";
-    ws.send(JSON.stringify({type:"join", name}));
+    ws.send(JSON.stringify({type:"join",name,carIndex}));
   };
 
   ws.onmessage = e => {
@@ -45,10 +51,20 @@ function connect() {
 }
 // Connection starts when the player presses PLAY.
 
-function terrain(px) {
-  return 430 - Math.sin(px * .003) * 65
-             - Math.sin(px * .008) * 22;
+function terrain(px){
+ if(stageIndex===1)return 435-Math.sin(px*.0024)*42-Math.sin(px*.006)*13;
+ if(stageIndex===2)return 410-Math.sin(px*.002)*75-Math.sin(px*.006)*28;
+ if(stageIndex===3)return 440-Math.sin(px*.004)*88-Math.sin(px*.009)*15;
+ if(stageIndex===4)return 425-Math.sin(px*.0028)*60-Math.sin(px*.011)*20;
+ return 430-Math.sin(px*.003)*65-Math.sin(px*.008)*22;
 }
+const stageThemes=[
+ {sky1:"#69c8f1",sky2:"#d4f5ff",dirt1:"#87502b",dirt2:"#63351f",sun:"#fff2a6",filter:"none",edge:"#a5e85b"},
+ {sky1:"#f5bd75",sky2:"#ffe7b7",dirt1:"#bd8545",dirt2:"#80502c",sun:"#fff0a6",filter:"sepia(.55) saturate(1.4)",edge:"#d5b56b"},
+ {sky1:"#b9e6f8",sky2:"#f4fbff",dirt1:"#b8c9d1",dirt2:"#718c9d",sun:"#fff",filter:"grayscale(1) brightness(1.55)",edge:"#e8fbff"},
+ {sky1:"#572f52",sky2:"#ed7950",dirt1:"#63343b",dirt2:"#281d2c",sun:"#ffb04d",filter:"hue-rotate(115deg) saturate(1.7)",edge:"#ff9b45"},
+ {sky1:"#101c3b",sky2:"#354b76",dirt1:"#51456c",dirt2:"#211e3d",sun:"#d9e7ff",filter:"hue-rotate(35deg) brightness(.8)",edge:"#83a8ff"}
+];
 
 function resize() {
   const r = canvas.getBoundingClientRect();
@@ -84,38 +100,13 @@ addEventListener("keyup", e => {
   if (["ArrowLeft","a","A"].includes(e.key)) brake = false;
 });
 
-// Draw one car body and two wheels using the same wheel PNG.
-function drawCar(px, groundY, a, label) {
-  ctx.save();
-  ctx.translate(px, groundY - 15);
-  ctx.rotate(a);
-
-  // Wheels first: one PNG reused twice.
-  if (wheelImg.complete && wheelImg.naturalWidth > 0) {
-    ctx.drawImage(wheelImg, -22.5, 0, 15, 15);
-    ctx.drawImage(wheelImg, 7.5, 0, 15, 15);
-  } else {
-    ctx.fillStyle = "#252c38";
-    ctx.beginPath();
-    ctx.arc(-15, 7.5, 7.5, 0, Math.PI * 2);
-    ctx.arc(15, 7.5, 7.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Car body above the wheels.
-  if (carImg.complete && carImg.naturalWidth > 0) {
-    ctx.drawImage(carImg, -25, -15, 50, 30);
-  } else {
-    ctx.fillStyle = "#ff3030";
-    ctx.fillRect(-25, -15, 50, 30);
-  }
-
-  ctx.restore();
-
-  ctx.fillStyle = "#172033";
-  ctx.font = "12px Arial";
-  ctx.textAlign = "center";
-  ctx.fillText(label, px, groundY - 40);
+// Draw one of five cars from the transparent sprite sheet.
+function drawCar(px,groundY,a,label,selectedCar=0){
+ ctx.save();ctx.translate(px,groundY-16);ctx.rotate(a);
+ const index=Math.max(0,Math.min(4,Number(selectedCar)||0));
+ if(carsImg.complete&&carsImg.naturalWidth>=400)ctx.drawImage(carsImg,index*80,0,80,64,-36,-28,72,58);
+ else{ctx.fillStyle=["#e33b32","#1687e8","#ffd12e","#6bdc32","#a64de8"][index];ctx.fillRect(-28,-20,56,25);}
+ ctx.restore();ctx.fillStyle="#172033";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText(label,px,groundY-48);
 }
 
 // Draw terrain with the curved surface PNG.
@@ -137,9 +128,9 @@ function drawTerrain(w, h) {
   ctx.lineTo(end, h + 80);
   ctx.closePath();
 
-  const dirt = ctx.createLinearGradient(0, 420, 0, h + 80);
-  dirt.addColorStop(0, "#87502b");
-  dirt.addColorStop(1, "#63351f");
+  const theme=stageThemes[stageIndex];
+  const dirt=ctx.createLinearGradient(0,420,0,h+80);
+  dirt.addColorStop(0,theme.dirt1);dirt.addColorStop(1,theme.dirt2);
   ctx.fillStyle = dirt;
   ctx.fill();
 
@@ -159,11 +150,9 @@ function drawTerrain(w, h) {
       ctx.save();
       ctx.translate(px, terrain(px));
       ctx.rotate(rotation);
-      ctx.drawImage(
-        surfaceImg,
-        sourceX, 0, sourceWidth, imageHeight,
-        0, -1, sourceWidth + 1, imageHeight + 4
-      );
+      ctx.filter=theme.filter;
+      ctx.drawImage(surfaceImg,sourceX,0,sourceWidth,imageHeight,0,-1,sourceWidth+1,imageHeight+4);
+      ctx.filter="none";
       ctx.restore();
 
       // Handle the rare source-image wrap at the end of the PNG.
@@ -171,11 +160,9 @@ function drawTerrain(w, h) {
         ctx.save();
         ctx.translate(px + sourceWidth, terrain(px + sourceWidth));
         ctx.rotate(rotation);
-        ctx.drawImage(
-          surfaceImg,
-          0, 0, segmentWidth - sourceWidth, imageHeight,
-          0, -1, segmentWidth - sourceWidth + 1, imageHeight + 4
-        );
+        ctx.filter=theme.filter;
+        ctx.drawImage(surfaceImg,0,0,segmentWidth-sourceWidth,imageHeight,0,-1,segmentWidth-sourceWidth+1,imageHeight+4);
+        ctx.filter="none";
         ctx.restore();
       }
     }
@@ -197,7 +184,7 @@ function drawTerrain(w, h) {
     if (px === start) ctx.moveTo(px, terrain(px) - 1);
     else ctx.lineTo(px, terrain(px) - 1);
   }
-  ctx.strokeStyle = "#a5e85b";
+  ctx.strokeStyle=stageThemes[stageIndex].edge;
   ctx.lineWidth = 1.5;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -232,13 +219,13 @@ function frame(t) {
 
   ctx.clearRect(0, 0, w, h);
 
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#69c8f1");
-  sky.addColorStop(1, "#d4f5ff");
+  const theme=stageThemes[stageIndex];
+  const sky=ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,theme.sky1);sky.addColorStop(1,theme.sky2);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = "#fff2a6";
+  ctx.fillStyle=theme.sun;
   ctx.beginPath();
   ctx.arc(w - 65, 65, 28, 0, Math.PI * 2);
   ctx.fill();
@@ -252,12 +239,20 @@ function frame(t) {
     const otherGround = terrain(p.x);
 
     if (sx > -100 && sx < w + 100) {
-      drawCar(sx, otherGround, p.angle || 0, p.name || "Racer");
+      drawCar(sx,otherGround,p.angle||0,p.name||"Racer",p.carIndex||0);
     }
   }
 
   // Local player.
-  drawCar(x - cameraX, ground, angle, name);
+  drawCar(x-cameraX,ground,angle,name,carIndex);
+  // Twenty collectible coins per stage; collected coins stay saved.
+  for(let i=0;i<20;i++){
+   const coinX=320+i*240;if(collectedCoinIds.has(i))continue;
+   const coinY=terrain(coinX)-42;
+   if(Math.abs(x-coinX)<25){collectedCoinIds.add(i);coinBalance++;localStorage.setItem("hcm_coins",String(coinBalance));localStorage.setItem("hcm_collected_"+stageIndex,JSON.stringify([...collectedCoinIds]));coinCountText.textContent="🪙 "+coinBalance;continue;}
+   const screenX=coinX-cameraX;
+   if(screenX>-30&&screenX<w+30&&coinImg.complete&&coinImg.naturalWidth>0)ctx.drawImage(coinImg,screenX-13,coinY-13,26,26);
+  }
 
   positionText.textContent = `Players: ${players.length || 1}`;
   distanceText.textContent = `Distance: ${Math.floor(x / 10)} m`;
@@ -267,7 +262,7 @@ function frame(t) {
     lastSend = t;
     ws.send(JSON.stringify({
       type: "input",
-      player: {x, y, angle, speed}
+      player: {x, y, angle, speed, carIndex}
     }));
   }
 
