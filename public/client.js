@@ -162,7 +162,7 @@ function drawTerrain(w, h) {
       ctx.drawImage(
         surfaceImg,
         sourceX, 0, sourceWidth, imageHeight,
-        0, -1, sourceWidth + 1, imageHeight
+        0, -1, sourceWidth + 1, imageHeight + 4
       );
       ctx.restore();
 
@@ -174,7 +174,7 @@ function drawTerrain(w, h) {
         ctx.drawImage(
           surfaceImg,
           0, 0, segmentWidth - sourceWidth, imageHeight,
-          0, -1, segmentWidth - sourceWidth + 1, imageHeight
+          0, -1, segmentWidth - sourceWidth + 1, imageHeight + 4
         );
         ctx.restore();
       }
