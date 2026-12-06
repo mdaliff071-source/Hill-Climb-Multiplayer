@@ -125,41 +125,48 @@ function drawTerrain(w, h) {
 
   const start = Math.floor(cameraX / 70) * 70;
   const end = cameraX + w + 100;
+  const step = 4;
+  const roadDepth = 16;
 
+  // Dirt below the road
   ctx.fillStyle = "#75401f";
   ctx.beginPath();
   ctx.moveTo(start, h);
-
-  for (let px = start; px <= end; px += 8) {
-    ctx.lineTo(px, terrain(px) + 8);
+  for (let px = start; px <= end; px += step) {
+    ctx.lineTo(px, terrain(px) + roadDepth);
   }
-
   ctx.lineTo(end, h);
   ctx.closePath();
   ctx.fill();
 
-  // Repeat surface.png along the curved road.
-  if (surfaceImg.complete && surfaceImg.naturalWidth > 0) {
-    for (let px = start; px <= end; px += 70) {
-      const mid = px + 35;
-      const ground = terrain(mid);
-      const slope = Math.atan(
-        (terrain(mid + 5) - terrain(mid - 5)) / 10
-      );
+  // Continuous textured road following the hills
+  ctx.beginPath();
+  for (let px = start; px <= end; px += step) {
+    if (px === start) ctx.moveTo(px, terrain(px));
+    else ctx.lineTo(px, terrain(px));
+  }
+  for (let px = end; px >= start; px -= step) {
+    ctx.lineTo(px, terrain(px) + roadDepth);
+  }
+  ctx.closePath();
 
-      ctx.save();
-      ctx.translate(mid, ground + 5);
-      ctx.rotate(slope);
-      ctx.drawImage(surfaceImg, -50, -5, 100, 10);
-      ctx.restore();
+  if (surfaceImg.complete && surfaceImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.clip();
+    const pattern = ctx.createPattern(surfaceImg, "repeat");
+    if (pattern) {
+      ctx.fillStyle = pattern;
+      ctx.fillRect(start, 0, end - start, h);
     }
+    ctx.restore();
   } else {
     ctx.strokeStyle = "#65b832";
-    ctx.lineWidth = 8;
+    ctx.lineWidth = roadDepth;
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    for (let px = start; px <= end; px += 8) {
-      if (px === start) ctx.moveTo(px, terrain(px));
-      else ctx.lineTo(px, terrain(px));
+    for (let px = start; px <= end; px += step) {
+      if (px === start) ctx.moveTo(px, terrain(px) + roadDepth / 2);
+      else ctx.lineTo(px, terrain(px) + roadDepth / 2);
     }
     ctx.stroke();
   }
