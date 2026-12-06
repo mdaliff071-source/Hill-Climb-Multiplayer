@@ -302,9 +302,6 @@ document.getElementById("googleLogin").addEventListener("click", async () => {
   }
 });
 
-document.getElementById("facebookLogin").addEventListener("click", () => {
-  alert("Facebook login is not configured yet. You can play using your player name.");
-});
 
 playerNameInput.addEventListener("keydown", event => {
   if (event.key === "Enter") playButton.click();

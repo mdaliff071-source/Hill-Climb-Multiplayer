@@ -34,3 +34,7 @@ This is an early multiplayer prototype. Player positions are shared, while car p
 - The main menu includes a live preview for all five stages and the selected car sprite.
 - The HUD shows the current stage, saved coin balance, player count, distance, and measured WebSocket round-trip ping.
 - Ping is measured from the browser to the Cloudflare Worker; it is not a direct player-to-player measurement.
+
+
+## Automated checks
+GitHub Actions checks the browser client and Worker JavaScript syntax and runs project smoke tests whenever code is pushed or a pull request is opened.
