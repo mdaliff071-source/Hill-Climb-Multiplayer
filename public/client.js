@@ -119,7 +119,8 @@ function drawCar(px, groundY, a, label) {
   ctx.fillText(label, px, groundY - 40);
 }
 
-// Drawfunction drawTerrain(w, h) {
+// Draw terrain with the curved surface PNG.
+function drawTerrain(w, h) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
@@ -142,7 +143,7 @@ function drawCar(px, groundY, a, label) {
   ctx.fillStyle = dirt;
   ctx.fill();
 
-  // Clip the real surface PNG to the curved road shape.
+  // Clip and draw the actual surface.png texture along the curved road.
   ctx.beginPath();
   for (let px = start; px <= end; px += step) {
     if (px === start) ctx.moveTo(px, terrain(px) - 2);
@@ -158,10 +159,6 @@ function drawCar(px, groundY, a, label) {
     ctx.clip();
     if (!surfacePattern) {
       surfacePattern = ctx.createPattern(surfaceImg, "repeat");
-      if (surfacePattern && typeof DOMMatrix !== "undefined" &&
-          typeof surfacePattern.setTransform === "function") {
-        surfacePattern.setTransform(new DOMMatrix([1, 0, 0, 1.5, 0, 0]));
-      }
     }
     if (surfacePattern) {
       ctx.fillStyle = surfacePattern;
@@ -169,7 +166,6 @@ function drawCar(px, groundY, a, label) {
     }
     ctx.restore();
   } else {
-    // Safe fallback until the PNG finishes loading.
     ctx.strokeStyle = "#62b832";
     ctx.lineWidth = 8;
     ctx.lineJoin = "round";
@@ -181,7 +177,7 @@ function drawCar(px, groundY, a, label) {
     ctx.stroke();
   }
 
-  // Soft grass highlight hides tiny tile-edge differences.
+  // Small highlight on the grass edge.
   ctx.beginPath();
   for (let px = start; px <= end; px += step) {
     if (px === start) ctx.moveTo(px, terrain(px) - 1);
@@ -192,9 +188,6 @@ function drawCar(px, groundY, a, label) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.stroke();
-
-  ctx.restore();
-}roke();
 
   ctx.restore();
 }
