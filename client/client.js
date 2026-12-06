@@ -124,9 +124,10 @@ function drawTerrain(w, h) {
   ctx.save();
   ctx.translate(-cameraX, 0);
 
-  const start = Math.floor(cameraX / 8) * 8;
-  const end = cameraX + w + 16;
-  const step = 8;
+  // Sample a continuous terrain shape at small intervals.
+  const start = Math.floor(cameraX / 4) * 4;
+  const end = cameraX + w + 20;
+  const step = 4;
 
   // Continuous dirt body beneath the road.
   ctx.beginPath();
@@ -204,12 +205,16 @@ function frame(t) {
   speed = Math.max(-90, Math.min(340, speed));
   x = Math.max(30, x + speed * dt);
 
-  const ground = terrain(x);
+  // Two wheel contact samples, like a simple 2D shape-based vehicle.
+  // The chassis sits over the average wheel height and follows their slope.
+  const rearWheelGround = terrain(x - 15);
+  const frontWheelGround = terrain(x + 15);
+  const ground = (rearWheelGround + frontWheelGround) * 0.5;
   y = ground - 15;
 
-  const slope = (terrain(x + 5) - terrain(x - 5)) / 10;
-  const targetAngle = Math.max(-0.32, Math.min(0.32, Math.atan(slope)));
-  angle += (targetAngle - angle) * (1 - Math.exp(-dt * 10));
+  const wheelSlope = (frontWheelGround - rearWheelGround) / 30;
+  const targetAngle = Math.max(-0.42, Math.min(0.42, Math.atan(wheelSlope)));
+  angle += (targetAngle - angle) * (1 - Math.exp(-dt * 8));
   cameraX = x - w * .32;
 
   ctx.clearRect(0, 0, w, h);
