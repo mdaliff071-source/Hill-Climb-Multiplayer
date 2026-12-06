@@ -40,3 +40,5 @@ This is an early multiplayer prototype. Player positions are shared, while car p
 GitHub Actions checks the browser client and Worker JavaScript syntax and runs project smoke tests whenever code is pushed or a pull request is opened.
 
 - Fuel drains while accelerating; red fuel cans on the road refill the tank. When fuel runs out, the player can restart the run.
+
+- Each stage has a finish line and progress meter. Completing a stage unlocks the next stage in the rotation.

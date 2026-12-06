@@ -20,11 +20,12 @@ let coinBalance=Math.max(0,Number(localStorage.getItem("hcm_coins")||0));
 let collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));
 const coinCountText=document.getElementById("coinCount"),stageNameText=document.getElementById("stageName");
 coinCountText.textContent="🪙 "+coinBalance;stageNameText.textContent=stageNames[stageIndex];
-stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;speed=0;angle=0;fuel=100;gameOver=false;collectedFuelIds.clear();gameOverlay.hidden=true;updateFuelHud();});
+stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;speed=0;angle=0;fuel=100;gameOver=false;stageComplete=false;collectedFuelIds.clear();gameOverlay.hidden=true;document.getElementById("gameOverlayTitle").textContent="OUT OF FUEL";document.getElementById("gameOverlayText").textContent="Collect fuel cans to keep driving.";document.getElementById("restartGame").textContent="RESTART";updateFuelHud();});
 carSelect.addEventListener("change",()=>{carIndex=Number(carSelect.value)||0;localStorage.setItem("hcm_car",String(carIndex));updateGaragePreview();});
 
 let ws, myId = null, players = [], x = 100, y = 0, pingTimer = null, pingStarted = 0;
-let speed = 0, angle = 0, gas = false, brake = false, fuel = 100, gameOver = false;
+let speed = 0, angle = 0, gas = false, brake = false, fuel = 100, gameOver = false, stageComplete = false;
+const finishX=5200,stageProgress=document.getElementById("stageProgress");
 const fuelBar=document.getElementById("fuelBar"),fuelText=document.getElementById("fuelText"),gameOverlay=document.getElementById("gameOverlay");
 const collectedFuelIds=new Set();
 function updateFuelHud(){fuelBar.value=fuel;fuelText.textContent=Math.ceil(fuel)+"%";fuelBar.classList.toggle("low-fuel",fuel<=25);}
@@ -211,7 +212,8 @@ function frame(t) {
 
   if (!gameOver && gas && fuel>0){speed += 260 * dt;fuel=Math.max(0,fuel-1.35*dt);}
   if (!gameOver && brake) speed -= 300 * dt;
-  if(fuel<=0&&!gameOver){gameOver=true;gas=false;brake=false;gameOverlay.hidden=false;}
+  if(fuel<=0&&!gameOver&&!stageComplete){gameOver=true;gas=false;brake=false;gameOverlay.hidden=false;document.getElementById("gameOverlayTitle").textContent="OUT OF FUEL";document.getElementById("gameOverlayText").textContent="Collect fuel cans to keep driving.";document.getElementById("restartGame").textContent="RESTART";}
+  if(x>=finishX&&!gameOver&&!stageComplete){stageComplete=true;gas=false;brake=false;speed=0;gameOverlay.hidden=false;document.getElementById("gameOverlayTitle").textContent="STAGE CLEARED!";document.getElementById("gameOverlayText").textContent=stageNames[stageIndex]+" completed. Ready for the next track?";document.getElementById("restartGame").textContent="NEXT STAGE";}
 
   speed *= Math.pow(.985, dt * 60);
   speed = Math.max(-90, Math.min(340, speed));
@@ -243,6 +245,9 @@ function frame(t) {
   ctx.fill();
 
   drawTerrain(w, h);
+  stageProgress.value=Math.min(100,(x/finishX)*100);
+  const finishScreenX=finishX-cameraX;
+  if(finishScreenX>-20&&finishScreenX<w+20){ctx.save();ctx.translate(finishScreenX,terrain(finishX));ctx.fillStyle="#f5f5f5";ctx.fillRect(-2,-92,4,92);for(let row=0;row<6;row++)for(let col=0;col<4;col++){ctx.fillStyle=(row+col)%2?"#fff":"#202633";ctx.fillRect(2+col*9,-90+row*9,9,9);}ctx.restore();}
 
   // Other connected players.
   for (const p of players) {
@@ -290,7 +295,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 
-document.getElementById("restartGame").addEventListener("click",()=>{x=100;y=0;speed=0;angle=0;fuel=100;gameOver=false;gas=false;brake=false;collectedFuelIds.clear();gameOverlay.hidden=true;updateFuelHud();});
+document.getElementById("restartGame").addEventListener("click",()=>{if(stageComplete){stageIndex=(stageIndex+1)%stageNames.length;stageSelect.value=String(stageIndex);stageSelect.dispatchEvent(new Event("change"));return;}x=100;y=0;speed=0;angle=0;fuel=100;gameOver=false;gas=false;brake=false;collectedFuelIds.clear();gameOverlay.hidden=true;updateFuelHud();});
 
 requestAnimationFrame(frame);
 
