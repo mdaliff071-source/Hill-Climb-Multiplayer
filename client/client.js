@@ -16,7 +16,6 @@ surfaceImg.src = "surface.png";
 let ws, myId = null, players = [], x = 100, y = 0;
 let speed = 0, angle = 0, gas = false, brake = false;
 let lastSend = 0, cameraX = 0, name = "Racer";
-let surfacePattern = null;
 
 function connect() {
   const protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -144,29 +143,42 @@ function drawTerrain(w, h) {
   ctx.fillStyle = dirt;
   ctx.fill();
 
-  // Clip and draw the actual surface.png texture along the curved road.
-  ctx.beginPath();
-  for (let px = start; px <= end; px += step) {
-    if (px === start) ctx.moveTo(px, terrain(px) - 1);
-    else ctx.lineTo(px, terrain(px) - 1);
-  }
-  for (let px = end; px >= start; px -= step) {
-    // surface.png is only 10px tall; never tile it vertically.
-    ctx.lineTo(px, terrain(px) + 8);
-  }
-  ctx.closePath();
-
+  // Draw surface.png in short pieces, rotating each piece to follow
+  // the local slope. This makes the texture bend with the road instead
+  // of repeating as a flat horizontal strip.
   if (surfaceImg.complete && surfaceImg.naturalWidth > 0) {
-    ctx.save();
-    ctx.clip();
-    if (!surfacePattern) {
-      surfacePattern = ctx.createPattern(surfaceImg, "repeat");
+    const imageWidth = surfaceImg.naturalWidth;
+    const imageHeight = surfaceImg.naturalHeight;
+    for (let px = start; px < end; px += step) {
+      const segmentWidth = Math.min(step, end - px);
+      const slope = (terrain(px + 2) - terrain(px - 2)) / 4;
+      const rotation = Math.atan(slope);
+      const sourceX = ((Math.floor(px / step) * step) % imageWidth + imageWidth) % imageWidth;
+      const sourceWidth = Math.min(segmentWidth, imageWidth - sourceX);
+
+      ctx.save();
+      ctx.translate(px, terrain(px));
+      ctx.rotate(rotation);
+      ctx.drawImage(
+        surfaceImg,
+        sourceX, 0, sourceWidth, imageHeight,
+        0, -1, sourceWidth + 1, imageHeight
+      );
+      ctx.restore();
+
+      // Handle the rare source-image wrap at the end of the PNG.
+      if (sourceWidth < segmentWidth) {
+        ctx.save();
+        ctx.translate(px + sourceWidth, terrain(px + sourceWidth));
+        ctx.rotate(rotation);
+        ctx.drawImage(
+          surfaceImg,
+          0, 0, segmentWidth - sourceWidth, imageHeight,
+          0, -1, segmentWidth - sourceWidth + 1, imageHeight
+        );
+        ctx.restore();
+      }
     }
-    if (surfacePattern) {
-      ctx.fillStyle = surfacePattern;
-      ctx.fillRect(start, 0, end - start, h + 80);
-    }
-    ctx.restore();
   } else {
     ctx.strokeStyle = "#62b832";
     ctx.lineWidth = 8;
