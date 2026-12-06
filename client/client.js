@@ -248,8 +248,12 @@ playButton.addEventListener("click", () => {
   connect();
 });
 
-document.getElementById("googleLogin").addEventListener("click", () => {
-  alert("Google login is not configured yet. You can play using your player name.");
+document.getElementById("googleLogin").addEventListener("click", async () => {
+  if (typeof window.firebaseGoogleSignIn === "function") {
+    await window.firebaseGoogleSignIn();
+  } else {
+    alert("Firebase is still loading. Please try again.");
+  }
 });
 
 document.getElementById("facebookLogin").addEventListener("click", () => {
@@ -258,4 +262,11 @@ document.getElementById("facebookLogin").addEventListener("click", () => {
 
 playerNameInput.addEventListener("keydown", event => {
   if (event.key === "Enter") playButton.click();
+});
+
+window.addEventListener("firebase-user", event => {
+  const user = event.detail;
+  if (!user) return;
+  name = (user.displayName || user.email || "Racer").slice(0, 16);
+  playerNameInput.value = name;
 });

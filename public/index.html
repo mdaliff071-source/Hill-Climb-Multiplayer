@@ -47,5 +47,45 @@
 
 <footer>Reach the finish first! · Use GAS and BRAKE to control your car</footer>
 <script src="client.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAOokdrMGdJPSc3PgV7OywZFcn8IEdky_8",
+  authDomain: "hill-climb-multiplayer.firebaseapp.com",
+  projectId: "hill-climb-multiplayer",
+  storageBucket: "hill-climb-multiplayer.firebasestorage.app",
+  messagingSenderId: "178663705574",
+  appId: "1:178663705574:web:3c964cedc230aca758e427",
+  measurementId: "G-E2T93W61GL"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+
+window.firebaseGoogleSignIn = async () => {
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (error) {
+    alert("Google sign-in failed: " + error.message);
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  window.dispatchEvent(new CustomEvent("firebase-user", {
+    detail: user ? {
+      displayName: user.displayName,
+      email: user.email
+    } : null
+  }));
+});
+</script>
+
 </body>
 </html>
