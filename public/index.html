@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Hill Climb Multiplayer</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=mobile-controls-2">
 <link rel="preload" as="image" href="car.png">
 <link rel="preload" as="image" href="wheel.png">
 <link rel="preload" as="image" href="surface.png">
@@ -84,13 +84,14 @@
   </div>
 
   <div id="controls">
-    <button id="brake">BRAKE</button>
-    <button id="gas">GAS</button><button id="boost" hidden>BOOST</button>
+    <button id="brake" type="button" aria-label="Hold to reverse">BRAKE</button>
+    <button id="gas" type="button" aria-label="Hold to accelerate">GAS</button>
+    <button id="boost" type="button" aria-label="Hold to boost" hidden>BOOST</button>
   </div>
 </main>
 
 <footer>Collect coins · Choose a stage · Race with other players</footer>
-<script src="client.js"></script>
+<script src="client.js?v=mobile-controls-2" defer></script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
