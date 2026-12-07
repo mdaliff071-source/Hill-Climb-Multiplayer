@@ -281,7 +281,38 @@ function frame(t) {
   ctx.fill();
 
   drawTerrain(w, h);
-  if(stageIndex===3&&lavaFramesImg.complete&&lavaFramesImg.naturalWidth>=lavaSplit.frame_width*lavaSplit.frames){const fi=Math.floor(t/lavaSplit.frame_duration_ms)%lavaSplit.frames;const offset=(t*lavaSplit.scroll_speed)%lavaSplit.tile_width;ctx.save();ctx.beginPath();const cs=Math.floor(cameraX/24)*24;ctx.moveTo(0,h+80);for(let wx=cs;wx<=cameraX+w+24;wx+=24)ctx.lineTo(wx-cameraX,terrain(wx)+14);ctx.lineTo(w,h+80);ctx.closePath();ctx.clip();for(let wx=cs- lavaSplit.tile_width;wx<cameraX+w+lavaSplit.tile_width;wx+=lavaSplit.tile_width){const sx=wx-cameraX-offset;ctx.drawImage(lavaFramesImg,fi*lavaSplit.frame_width,0,lavaSplit.frame_width,lavaSplit.frame_height,sx,terrain(wx)+16,lavaSplit.tile_width,lavaSplit.tile_height);}ctx.restore();}
+  if(stageIndex===3){
+    ctx.save();
+    ctx.beginPath();
+    const cs=Math.floor(cameraX/24)*24;
+    ctx.moveTo(0,h+80);
+    for(let wx=cs;wx<=cameraX+w+24;wx+=24)ctx.lineTo(wx-cameraX,terrain(wx)+14);
+    ctx.lineTo(w,h+80);
+    ctx.closePath();
+    ctx.clip();
+    const lavaGradient=ctx.createLinearGradient(0,h*0.55,0,h+80);
+    lavaGradient.addColorStop(0,"#ff8a24");
+    lavaGradient.addColorStop(0.35,"#d92d12");
+    lavaGradient.addColorStop(1,"#260b13");
+    ctx.fillStyle=lavaGradient;
+    ctx.fillRect(0,0,w,h+80);
+    for(let k=0;k<Math.ceil(w/72)+2;k++){
+      const lx=((k*72-(t*0.09)%72)+w+72)% (w+72)-36;
+      const ly=h*0.74+Math.sin(t*0.002+k*1.7)*24;
+      ctx.strokeStyle=k%2?"rgba(255,190,55,.85)":"rgba(255,65,12,.9)";
+      ctx.lineWidth=5+(k%3)*2;
+      ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+42,ly-10+Math.sin(t*0.003+k)*8);ctx.stroke();
+    }
+    if(lavaFramesImg.complete&&lavaFramesImg.naturalWidth>=lavaSplit.frame_width*lavaSplit.frames){
+      const fi=Math.floor(t/lavaSplit.frame_duration_ms)%lavaSplit.frames;
+      const offset=(t*lavaSplit.scroll_speed)%lavaSplit.tile_width;
+      for(let wx=cs-lavaSplit.tile_width;wx<cameraX+w+lavaSplit.tile_width;wx+=lavaSplit.tile_width){
+        const sx=wx-cameraX-offset;
+        ctx.drawImage(lavaFramesImg,fi*lavaSplit.frame_width,0,lavaSplit.frame_width,lavaSplit.frame_height,sx,terrain(wx)+16,lavaSplit.tile_width,lavaSplit.tile_height);
+      }
+    }
+    ctx.restore();
+  }
   stageProgress.value=Math.min(100,(x/finishX)*100);
   const finishScreenX=finishX-cameraX;
   if(finishScreenX>-20&&finishScreenX<w+20){ctx.save();ctx.translate(finishScreenX,terrain(finishX));ctx.fillStyle="#f5f5f5";ctx.fillRect(-2,-92,4,92);for(let row=0;row<6;row++)for(let col=0;col<4;col++){ctx.fillStyle=(row+col)%2?"#fff":"#202633";ctx.fillRect(2+col*9,-90+row*9,9,9);}ctx.restore();}
