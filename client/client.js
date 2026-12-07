@@ -126,15 +126,16 @@ function drawCar(px,groundY,a,label,selectedCar=0){
 // Draw terrain with the curved surface PNG.
 function drawTerrain(w, h) {
   const theme=stageThemes[stageIndex];
+  // Terrain is stored in world coordinates; convert every point to screen coordinates.
   const start=Math.floor(cameraX/12)*12;
   const end=cameraX+w+24;
   const step=12;
+  const screenX=worldX=>worldX-cameraX;
 
-  // One road outline and one patterned stroke: no per-segment transforms.
   ctx.beginPath();
-  ctx.moveTo(start,h+80);
-  for(let px=start;px<=end;px+=step)ctx.lineTo(px,terrain(px)+12);
-  ctx.lineTo(end,h+80);
+  ctx.moveTo(screenX(start),h+80);
+  for(let px=start;px<=end;px+=step)ctx.lineTo(screenX(px),terrain(px)+12);
+  ctx.lineTo(screenX(end),h+80);
   ctx.closePath();
   const dirt=ctx.createLinearGradient(0,420,0,h+80);
   dirt.addColorStop(0,theme.dirt1);
@@ -144,8 +145,8 @@ function drawTerrain(w, h) {
 
   ctx.beginPath();
   for(let px=start;px<=end;px+=step){
-    if(px===start)ctx.moveTo(px,terrain(px));
-    else ctx.lineTo(px,terrain(px));
+    if(px===start)ctx.moveTo(screenX(px),terrain(px));
+    else ctx.lineTo(screenX(px),terrain(px));
   }
   ctx.lineJoin="round";
   ctx.lineCap="round";
@@ -155,8 +156,8 @@ function drawTerrain(w, h) {
 
   ctx.beginPath();
   for(let px=start;px<=end;px+=step){
-    if(px===start)ctx.moveTo(px,terrain(px)-1);
-    else ctx.lineTo(px,terrain(px)-1);
+    if(px===start)ctx.moveTo(screenX(px),terrain(px)-1);
+    else ctx.lineTo(screenX(px),terrain(px)-1);
   }
   ctx.strokeStyle=theme.edge;
   ctx.lineWidth=2;
