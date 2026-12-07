@@ -384,3 +384,4 @@ main{isolation:isolate}
 }
 #controls button[hidden]{display:none!important}
 #mainMenu{z-index:1000}
+\n/* Moonlander garage preview */\n#carPreview{background-repeat:no-repeat;background-position:center;background-size:500% 100%}\n

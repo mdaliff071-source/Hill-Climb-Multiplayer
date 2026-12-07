@@ -5,8 +5,8 @@ const positionText = document.getElementById("position");
 const distanceText = document.getElementById("distance");
 
 // PNG assets
-const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image();
-surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";
+const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image(),moonlanderImg=new Image();
+surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";moonlanderImg.src="moonlander.png?v=moonlander-png-1";
 lavaFramesImg.onload=()=>console.info("Lava sprite loaded:",lavaFramesImg.naturalWidth+"x"+lavaFramesImg.naturalHeight);
 lavaFramesImg.onerror=()=>console.error("Lava sprite failed to load: lava_frames.jpg");
 lavaFramesImg.src="lava_frames.jpg?v=lava-flow-3";
@@ -18,7 +18,7 @@ const stageNames=["Green Hills","Desert Run","Snow Peaks","Lava Ridge","Night Va
 const stageDescriptions=["Rolling green slopes and sunny skies.","Warm dunes and long desert climbs.","Icy peaks with pale blue skies.","Glowing ridges beneath a volcanic sunset.","A quiet night run under a blue moon."];
 const carNames=["RED BUGGY","BLUE PICKUP","YELLOW RALLY","GREEN MONSTER","PURPLE X-RACER","MOONLANDER"];
 const stagePreview=document.getElementById("stagePreview"),stagePreviewName=document.getElementById("stagePreviewName"),stagePreviewDescription=document.getElementById("stagePreviewDescription"),carPreview=document.getElementById("carPreview"),carPreviewName=document.getElementById("carPreviewName");
-function updateGaragePreview(){stagePreview.dataset.stage=String(stageIndex);stagePreviewName.textContent=stageNames[stageIndex];stagePreviewDescription.textContent=stageDescriptions[stageIndex];carPreview.style.backgroundPosition=(carIndex*25)+"% center";carPreviewName.textContent=carNames[carIndex];carPreview.setAttribute("aria-label",carNames[carIndex]+" preview");}
+function updateGaragePreview(){stagePreview.dataset.stage=String(stageIndex);stagePreviewName.textContent=stageNames[stageIndex];stagePreviewDescription.textContent=stageDescriptions[stageIndex];if(carIndex===5){carPreview.style.backgroundImage="url(\\\"moonlander.png?v=moonlander-png-1\\\")";carPreview.style.backgroundSize="contain";carPreview.style.backgroundPosition="center";carPreview.style.backgroundRepeat="no-repeat";}else{carPreview.style.backgroundImage="url(\\\"cars.png\\\")";carPreview.style.backgroundSize="500% 100%";carPreview.style.backgroundPosition=(carIndex*25)+"% center";carPreview.style.backgroundRepeat="no-repeat";}carPreviewName.textContent=carNames[carIndex];carPreview.setAttribute("aria-label",carNames[carIndex]+" preview");}
 const stageSelect=document.getElementById("stageSelect"),carSelect=document.getElementById("carSelect");
 let stageIndex=Math.max(0,Math.min(4,Number(localStorage.getItem("hcm_stage")||0)));
 let carIndex=Math.max(0,Math.min(5,Number(localStorage.getItem("hcm_car")||0)));
@@ -174,7 +174,7 @@ addEventListener("keyup", e => {
 
 // Draw one of five cars from the transparent sprite sheet.
 function drawCar(px,groundY,a,label,selectedCar=0){
- if(Number(selectedCar)===5){ctx.save();ctx.translate(px,groundY);ctx.rotate(a*.35);ctx.strokeStyle="#3b414b";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-22,5);ctx.lineTo(-34,27);ctx.moveTo(22,5);ctx.lineTo(34,27);ctx.moveTo(-20,0);ctx.lineTo(-29,-19);ctx.moveTo(20,0);ctx.lineTo(29,-19);ctx.stroke();ctx.fillStyle="#d9e1e8";ctx.strokeStyle="#505c68";ctx.lineWidth=3;ctx.fillRect(-25,-29,50,34);ctx.strokeRect(-25,-29,50,34);ctx.fillStyle="#6ed8ef";ctx.fillRect(-16,-24,32,16);ctx.fillStyle="#ffcc58";ctx.fillRect(-7,-39,14,10);ctx.fillStyle="#e8edf2";ctx.fillRect(-7,-48,14,10);if(boostHeld){ctx.fillStyle="#ff9d32";ctx.beginPath();ctx.moveTo(-10,7);ctx.lineTo(0,34+Math.sin(performance.now()*.03)*7);ctx.lineTo(10,7);ctx.fill();}ctx.restore();ctx.fillStyle="#172033";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText(label,px,groundY-57);return;}
+ if(Number(selectedCar)===5){ctx.save();ctx.translate(px,groundY);ctx.rotate(a*.25);if(moonlanderImg.complete&&moonlanderImg.naturalWidth>0){ctx.drawImage(moonlanderImg,-67,-52,134,78);}else{ctx.fillStyle="#d9e1e8";ctx.fillRect(-25,-20,50,35);}if(boostHeld){ctx.fillStyle="#ff9d32";ctx.beginPath();ctx.moveTo(-48,17);ctx.lineTo(-37,43+Math.sin(performance.now()*.03)*7);ctx.lineTo(-26,17);ctx.fill();ctx.fillStyle="#fff0a0";ctx.beginPath();ctx.moveTo(-43,18);ctx.lineTo(-37,34+Math.sin(performance.now()*.03)*5);ctx.lineTo(-31,18);ctx.fill();}ctx.restore();ctx.fillStyle="#172033";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText(label,px,groundY-59);return;}
  ctx.save();ctx.translate(px,groundY-16);ctx.rotate(a);
  const index=Math.max(0,Math.min(4,Number(selectedCar)||0));
  if(carsImg.complete&&carsImg.naturalWidth>=400)ctx.drawImage(carsImg,index*80,0,80,64,-36,-28,72,58);
