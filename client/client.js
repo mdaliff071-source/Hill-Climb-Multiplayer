@@ -25,7 +25,7 @@ coinCountText.textContent="🪙 "+coinBalance;stageNameText.textContent=stageNam
 stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;speed=0;angle=0;fuel=100;gameOver=false;stageComplete=false;collectedFuelIds.clear();gameOverlay.hidden=true;document.getElementById("gameOverlayTitle").textContent="OUT OF FUEL";document.getElementById("gameOverlayText").textContent="Collect fuel cans to keep driving.";document.getElementById("restartGame").textContent="RESTART";updateFuelHud();});
 carSelect.addEventListener("change",()=>{carIndex=Number(carSelect.value)||0;localStorage.setItem("hcm_car",String(carIndex));updateGaragePreview();});
 
-let ws, myId = null, players = [], x = 100, y = 0, pingTimer = null, pingStarted = 0;
+let ws, myId = null, players = [], remotePlayers = new Map(), x = 100, y = 0, pingTimer = null, pingStarted = 0;
 let speed = 0, angle = 0, gas = false, brake = false, fuel = 100, gameOver = false, stageComplete = false;
 const finishX=5200,stageProgress=document.getElementById("stageProgress");
 const fuelBar=document.getElementById("fuelBar"),fuelText=document.getElementById("fuelText"),gameOverlay=document.getElementById("gameOverlay");
@@ -49,7 +49,27 @@ function connect() {
     try {
       const m = JSON.parse(e.data);
       if (m.type === "welcome") myId = m.id;
-      if (m.type === "state") players = m.players || [];
+      if (m.type === "state") {
+        players = m.players || [];
+        const seen = new Set();
+        for (const p of players) {
+          if (p.id === myId) continue;
+          seen.add(p.id);
+          const old = remotePlayers.get(p.id);
+          if (old) {
+            old.targetX = Number(p.x) || 0;
+            old.targetAngle = Number(p.angle) || 0;
+            old.name = p.name || "Racer";
+            old.carIndex = p.carIndex || 0;
+            old.stageIndex = p.stageIndex || 0;
+          } else {
+            const px = Number(p.x) || 0;
+            remotePlayers.set(p.id, {x:px,targetX:px,angle:Number(p.angle)||0,targetAngle:Number(p.angle)||0,name:p.name||"Racer",carIndex:p.carIndex||0,stageIndex:p.stageIndex||0});
+          }
+        }
+        for (const id of remotePlayers.keys()) if (!seen.has(id)) remotePlayers.delete(id);
+      }
+      if (m.type === "chat") addChatMessage(m.name, m.text);
       if (m.type === "pong" && pingStarted){const ping=Math.max(0,Math.round(performance.now()-pingStarted));document.getElementById("ping").textContent="Ping: "+ping+" ms";pingStarted=0;}
     } catch {}
   };
@@ -232,14 +252,14 @@ function frame(t) {
   const finishScreenX=finishX-cameraX;
   if(finishScreenX>-20&&finishScreenX<w+20){ctx.save();ctx.translate(finishScreenX,terrain(finishX));ctx.fillStyle="#f5f5f5";ctx.fillRect(-2,-92,4,92);for(let row=0;row<6;row++)for(let col=0;col<4;col++){ctx.fillStyle=(row+col)%2?"#fff":"#202633";ctx.fillRect(2+col*9,-90+row*9,9,9);}ctx.restore();}
 
-  // Other connected players.
-  for (const p of players) {
-    if (p.id === myId) continue;
+  // Smooth remote-player movement between network snapshots.
+  for (const p of remotePlayers.values()) {
+    p.x += (p.targetX - p.x) * (1 - Math.exp(-dt * 13));
+    p.angle += (p.targetAngle - p.angle) * (1 - Math.exp(-dt * 13));
     const sx = p.x - cameraX;
     const otherGround = terrain(p.x);
-
-    if (sx > -100 && sx < w + 100) {
-      if ((p.stageIndex || 0) === stageIndex) drawCar(sx,otherGround,p.angle||0,p.name||"Racer",p.carIndex||0);
+    if (sx > -100 && sx < w + 100 && p.stageIndex === stageIndex) {
+      drawCar(sx,otherGround,p.angle,p.name,p.carIndex);
     }
   }
 
@@ -350,4 +370,39 @@ fullscreenButton.addEventListener("click", async () => {
 document.addEventListener("fullscreenchange", () => {
   fullscreenButton.textContent = document.fullscreenElement
     ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+});
+
+
+/* Room chat: safe text rendering via textContent. */
+const chatToggle=document.getElementById("chatToggle");
+const chatWindow=document.getElementById("chatWindow");
+const chatMessages=document.getElementById("chatMessages");
+const chatForm=document.getElementById("chatForm");
+const chatInput=document.getElementById("chatInput");
+function addChatMessage(sender,message){
+  if(!chatMessages||!message)return;
+  const empty=chatMessages.querySelector(".chat-empty");
+  if(empty)empty.remove();
+  const line=document.createElement("p");
+  const who=document.createElement("strong");
+  who.textContent=(sender||"Racer")+": ";
+  const body=document.createElement("span");
+  body.textContent=String(message).slice(0,180);
+  line.append(who,body);
+  chatMessages.appendChild(line);
+  while(chatMessages.children.length>40)chatMessages.firstElementChild.remove();
+  chatMessages.scrollTop=chatMessages.scrollHeight;
+}
+chatToggle.addEventListener("click",()=>{
+  chatWindow.hidden=!chatWindow.hidden;
+  chatToggle.setAttribute("aria-expanded",String(!chatWindow.hidden));
+  if(!chatWindow.hidden)chatInput.focus();
+});
+chatForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  const message=chatInput.value.trim().slice(0,180);
+  if(!message)return;
+  if(!ws||ws.readyState!==1){addChatMessage("SYSTEM","Not connected yet.");return;}
+  ws.send(JSON.stringify({type:"chat",text:message}));
+  chatInput.value="";
 });
