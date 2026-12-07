@@ -7,6 +7,8 @@ const distanceText = document.getElementById("distance");
 // PNG assets
 const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image();
 surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";lavaFramesImg.src="lava_frames.jpg";
+let lavaSplit={frame_width:64,frame_height:64,frames:4,frame_duration_ms:180,scroll_speed:0.035,tile_width:150,tile_height:145};
+fetch("lava-frame.split").then(r=>r.ok?r.text():"").then(raw=>{for(const line of raw.split(/\\r?\\n/)){const p=line.split("=");if(p.length===2&&p[0].trim() in lavaSplit){const n=Number(p[1]);if(Number.isFinite(n)&&n>0)lavaSplit[p[0].trim()]=n;}}}).catch(()=>{});
 let roadPattern=null;
 surfaceImg.onload=()=>{roadPattern=ctx.createPattern(surfaceImg,"repeat");};
 const stageNames=["Green Hills","Desert Run","Snow Peaks","Lava Ridge","Night Valley"];
@@ -276,7 +278,7 @@ function frame(t) {
   ctx.fill();
 
   drawTerrain(w, h);
-  if(stageIndex===3&&lavaFramesImg.complete&&lavaFramesImg.naturalWidth>=256){const fi=Math.floor(t/180)%4;ctx.save();ctx.beginPath();const cs=Math.floor(cameraX/24)*24;ctx.moveTo(0,h+80);for(let wx=cs;wx<=cameraX+w+24;wx+=24)ctx.lineTo(wx-cameraX,terrain(wx)+14);ctx.lineTo(w,h+80);ctx.closePath();ctx.clip();for(let wx=cs;wx<cameraX+w+160;wx+=128){ctx.drawImage(lavaFramesImg,fi*64,0,64,64,wx-cameraX,terrain(wx)+16,150,145);}ctx.restore();}
+  if(stageIndex===3&&lavaFramesImg.complete&&lavaFramesImg.naturalWidth>=lavaSplit.frame_width*lavaSplit.frames){const fi=Math.floor(t/lavaSplit.frame_duration_ms)%lavaSplit.frames;const offset=(t*lavaSplit.scroll_speed)%lavaSplit.tile_width;ctx.save();ctx.beginPath();const cs=Math.floor(cameraX/24)*24;ctx.moveTo(0,h+80);for(let wx=cs;wx<=cameraX+w+24;wx+=24)ctx.lineTo(wx-cameraX,terrain(wx)+14);ctx.lineTo(w,h+80);ctx.closePath();ctx.clip();for(let wx=cs- lavaSplit.tile_width;wx<cameraX+w+lavaSplit.tile_width;wx+=lavaSplit.tile_width){const sx=wx-cameraX-offset;ctx.drawImage(lavaFramesImg,fi*lavaSplit.frame_width,0,lavaSplit.frame_width,lavaSplit.frame_height,sx,terrain(wx)+16,lavaSplit.tile_width,lavaSplit.tile_height);}ctx.restore();}
   stageProgress.value=Math.min(100,(x/finishX)*100);
   const finishScreenX=finishX-cameraX;
   if(finishScreenX>-20&&finishScreenX<w+20){ctx.save();ctx.translate(finishScreenX,terrain(finishX));ctx.fillStyle="#f5f5f5";ctx.fillRect(-2,-92,4,92);for(let row=0;row<6;row++)for(let col=0;col<4;col++){ctx.fillStyle=(row+col)%2?"#fff":"#202633";ctx.fillRect(2+col*9,-90+row*9,9,9);}ctx.restore();}

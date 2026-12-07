@@ -1,0 +1,9 @@
+# Hill Climb lava animation settings
+# Edit values below to change lava movement and animation.
+frame_width=64
+frame_height=64
+frames=4
+frame_duration_ms=180
+scroll_speed=0.035
+tile_width=150
+tile_height=145
