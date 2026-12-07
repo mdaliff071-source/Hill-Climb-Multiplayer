@@ -33,7 +33,7 @@ test("client and Worker share stage selection and ping messages", () => {
 });
 
 test("client asset paths and WebSocket endpoint are wired", () => {
-  assert.match(html, /href="style\.css"/);
-  assert.match(html, /src="client\.js"/);
+  assert.match(html, /href="style\.css(?:\?[^"]*)?"/);
+  assert.match(html, /src="client\.js(?:\?[^"]*)?"/);
   assert.match(client, /location\.host}\/ws/);
 });
