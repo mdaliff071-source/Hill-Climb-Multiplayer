@@ -69,7 +69,22 @@ function connect() {
         }
         for (const id of remotePlayers.keys()) if (!seen.has(id)) remotePlayers.delete(id);
       }
-      if (m.type === "chat") addChatMessage(m.name, m.text);
+      if (m.type === "chat") {
+        if (m.fromId !== myId) addChatMessage(m.name, m.text);
+      }
+      if (m.type === "chat-history" && Array.isArray(m.messages)) {
+        chatMessages.replaceChildren();
+        if (!m.messages.length) addChatMessage("SYSTEM","Room chat · Say hello!");
+        for (const item of m.messages) addChatMessage(item.name,item.text);
+      }
+      if (m.type === "chat-ack") {
+        const status=document.getElementById("chatStatus");
+        if(status) status.textContent="Sent · delivered to "+Math.max(0,(m.delivered||1)-1)+" other player(s)";
+      }
+      if (m.type === "chat-error") {
+        const status=document.getElementById("chatStatus");
+        if(status) status.textContent=m.message;
+      }
       if (m.type === "pong" && pingStarted){const ping=Math.max(0,Math.round(performance.now()-pingStarted));document.getElementById("ping").textContent="Ping: "+ping+" ms";pingStarted=0;}
     } catch {}
   };
@@ -404,5 +419,8 @@ chatForm.addEventListener("submit",event=>{
   if(!message)return;
   if(!ws||ws.readyState!==1){addChatMessage("SYSTEM","Not connected yet.");return;}
   ws.send(JSON.stringify({type:"chat",text:message}));
+  addChatMessage(name,message);
+  const status=document.getElementById("chatStatus");
+  if(status) status.textContent="Sending...";
   chatInput.value="";
 });
