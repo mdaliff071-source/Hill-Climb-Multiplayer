@@ -353,7 +353,7 @@ function frame(t) {
    const canX=900+i*900;if(collectedFuelIds.has(i))continue;
    const canY=terrain(canX)-35;
    if(Math.abs(x-canX)<28){collectedFuelIds.add(i);fuel=Math.min(100,fuel+32);continue;}
-   const sx=canX-cameraX;if(sx>-25&&sx<w+25){ctx.save();ctx.translate(sx,canY);ctx.fillStyle="#e94c43";ctx.fillRect(-8,-12,16,20);ctx.fillStyle="#ffd66b";ctx.fillRect(-4,-16,8,5);ctx.fillStyle="#fff3d2";ctx.fillRect(-4,-5,8,7);ctx.restore();}
+   const sx=canX-cameraX;if(sx>-25&&sx<w+25){if(fuelCanImg.complete&&fuelCanImg.naturalWidth>0)ctx.drawImage(fuelCanImg,sx-13,canY-17,26,34);else{ctx.save();ctx.translate(sx,canY);ctx.fillStyle="#e94c43";ctx.fillRect(-8,-12,16,20);ctx.fillStyle="#ffd66b";ctx.fillRect(-4,-16,8,5);ctx.fillStyle="#fff3d2";ctx.fillRect(-4,-5,8,7);ctx.restore();}}
   }
   updateFuelHud();
 
