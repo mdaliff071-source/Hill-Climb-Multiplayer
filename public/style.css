@@ -366,3 +366,21 @@ header {
 #controls button{position:relative;z-index:31;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
 #mainMenu{z-index:1000}
 #mainMenu button,#chatPanel button,#gameOverlay button,#fullscreenToggle{pointer-events:auto;touch-action:manipulation}
+
+/* Final mobile input layer: controls must receive taps, not pass them to canvas. */
+main{isolation:isolate}
+#game{position:absolute;inset:0;z-index:0}
+#hud{z-index:2}
+#gameOverlay{z-index:8}
+#chatPanel{z-index:12}
+#controls{
+  position:absolute;z-index:20;pointer-events:auto;
+  bottom:max(12px,env(safe-area-inset-bottom));
+}
+#controls button{
+  position:relative;z-index:21;pointer-events:auto;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
+}
+#controls button[hidden]{display:none!important}
+#mainMenu{z-index:1000}
