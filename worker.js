@@ -20,6 +20,7 @@ export class RaceRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.players = new Map();
+    this.chatHistory = [];
     this.timer = setInterval(() => this.broadcast(), 100);
   }
 
@@ -37,6 +38,7 @@ export class RaceRoom extends DurableObject {
     };
     this.players.set(id, {socket:server, player});
     server.send(JSON.stringify({type:"welcome", id}));
+    server.send(JSON.stringify({type:"chat-history", messages:this.chatHistory}));
     server.addEventListener("message", e => {
       try {
         const msg = JSON.parse(e.data);
@@ -46,12 +48,26 @@ export class RaceRoom extends DurableObject {
         if (msg.type === "chat") {
           const now = Date.now();
           const text = String(msg.text || "").trim().slice(0, 180);
-          if (!text || now - lastChatAt < 500) return;
-          lastChatAt = now;
-          const packet = JSON.stringify({type:"chat", name:p.player.name, text, at:now});
-          for (const other of this.players.values()) {
-            try { other.socket.send(packet); } catch {}
+          if (!text) return;
+          if (now - lastChatAt < 350) {
+            server.send(JSON.stringify({type:"chat-error", message:"Please wait a moment before sending again."}));
+            return;
           }
+          lastChatAt = now;
+          const chatMessage = {type:"chat", id:crypto.randomUUID(), fromId:id, name:p.player.name, text, at:now};
+          this.chatHistory.push(chatMessage);
+          if (this.chatHistory.length > 30) this.chatHistory.shift();
+          const packet = JSON.stringify(chatMessage);
+          let delivered = 0;
+          for (const other of this.players.values()) {
+            try {
+              if (other.socket.readyState === 1) {
+                other.socket.send(packet);
+                delivered++;
+              }
+            } catch {}
+          }
+          try { server.send(JSON.stringify({type:"chat-ack", id:chatMessage.id, delivered})); } catch {}
           return;
         }
         if (msg.type === "join") {
