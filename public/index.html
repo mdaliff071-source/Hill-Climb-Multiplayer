@@ -10,6 +10,7 @@
 <link rel="preload" as="image" href="surface.png">
 <link rel="preload" as="image" href="cars.png">
 <link rel="preload" as="image" href="coin.png">
+<link rel="preload" as="image" href="lava_frames.png">
 </head>
 <body>
 <div id="mainMenu">
@@ -30,7 +31,7 @@
       <small id="stagePreviewDescription">Rolling green slopes and sunny skies.</small>
     </div>
     <label for="carSelect">SELECT CAR</label>
-    <select id="carSelect" aria-label="Choose your car"><option value="0">Red Buggy</option><option value="1">Blue Pickup</option><option value="2">Yellow Rally</option><option value="3">Green Monster</option><option value="4">Purple X-Racer</option></select>
+    <select id="carSelect" aria-label="Choose your car"><option value="0">Red Buggy</option><option value="1">Blue Pickup</option><option value="2">Yellow Rally</option><option value="3">Green Monster</option><option value="4">Purple X-Racer</option><option value="5">Moonlander</option></select>
     <div class="garage-preview">
       <div id="carPreview" class="car-preview" role="img" aria-label="Red Buggy preview"></div>
       <span id="carPreviewName">RED BUGGY</span>
@@ -84,7 +85,7 @@
 
   <div id="controls">
     <button id="brake">BRAKE</button>
-    <button id="gas">GAS</button>
+    <button id="gas">GAS</button><button id="boost" hidden>BOOST</button>
   </div>
 </main>
 
