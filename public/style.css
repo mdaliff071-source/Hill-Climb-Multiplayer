@@ -356,3 +356,5 @@ header {
  #controls{bottom:6px}
  #controls button{height:40px;width:68px;font-size:11px}
 }
+
+#chatStatus{min-height:14px;margin:3px 0;color:#b9c8d8;font-size:9px;}
