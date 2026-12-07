@@ -68,6 +68,34 @@ canvas {
   pointer-events: none;
 }
 
+#controls button {
+  width: clamp(76px, 16vw, 112px);
+  height: clamp(48px, 10vh, 68px);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: transparent;
+  font-size: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: drop-shadow(0 2px 3px #0008);
+}
+#brake { background-image: url("button_brake.png"); }
+#gas { background-image: url("button_gas.png"); }
+#boost { background-image: url("button_boost.png"); }
+#controls button:active { filter: brightness(.82) drop-shadow(0 2px 3px #0008); transform: scale(.96); }
+#coinCount::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 5px;
+  vertical-align: -5px;
+  background: url("ui_coin.png") center / contain no-repeat;
+}
+
 button {
   pointer-events: auto;
   border: 3px solid #ffffff99;

@@ -5,8 +5,8 @@ const positionText = document.getElementById("position");
 const distanceText = document.getElementById("distance");
 
 // PNG assets
-const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image(),moonlanderImg=new Image();
-surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";moonlanderImg.src="moonlander.png?v=moonlander-png-1";
+const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image(),moonlanderImg=new Image(),mountainImg=new Image(),cloudImg=new Image(),fuelCanImg=new Image();
+surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";moonlanderImg.src="moonlander.png?v=moonlander-png-1";mountainImg.src="mountain.png";cloudImg.src="cloud.png";fuelCanImg.src="fuel_can.png";
 lavaFramesImg.onload=()=>console.info("Lava sprite loaded:",lavaFramesImg.naturalWidth+"x"+lavaFramesImg.naturalHeight);
 lavaFramesImg.onerror=()=>console.error("Lava sprite failed to load: lava_frames.jpg");
 lavaFramesImg.src="lava_frames.jpg?v=lava-flow-3";
@@ -29,7 +29,7 @@ updateBoostVisibility();
 let coinBalance=Math.max(0,Number(localStorage.getItem("hcm_coins")||0));
 let collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));
 const coinCountText=document.getElementById("coinCount"),stageNameText=document.getElementById("stageName");
-coinCountText.textContent="🪙 "+coinBalance;stageNameText.textContent=stageNames[stageIndex];
+coinCountText.textContent=String(coinBalance);stageNameText.textContent=stageNames[stageIndex];
 stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;y=terrain(x)-45;verticalVelocity=0;speed=0;angle=0;fuel=100;gameOver=false;stageComplete=false;collectedFuelIds.clear();gameOverlay.hidden=true;document.getElementById("gameOverlayTitle").textContent="OUT OF FUEL";document.getElementById("gameOverlayText").textContent="Collect fuel cans to keep driving.";document.getElementById("restartGame").textContent="RESTART";updateFuelHud();});
 carSelect.addEventListener("change",()=>{carIndex=Number(carSelect.value)||0;localStorage.setItem("hcm_car",String(carIndex));updateGaragePreview();updateBoostVisibility();y=terrain(x)-45;});
 
@@ -275,6 +275,23 @@ function frame(t) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
+  // PNG parallax scenery: drifting clouds and distant mountain silhouettes.
+  if(cloudImg.complete&&cloudImg.naturalWidth>0){
+    ctx.save();ctx.globalAlpha=.88;
+    const cloudW=112,cloudH=70,cloudOffset=(t*.012)%(cloudW*2);
+    for(let i=-1;i<Math.ceil(w/(cloudW*2))+2;i++){
+      const cx=i*cloudW*2-cloudOffset+(i%2)*42;
+      ctx.drawImage(cloudImg,cx,h*.10+(i%3)*h*.045,cloudW,cloudH);
+    }
+    ctx.restore();
+  }
+  if(mountainImg.complete&&mountainImg.naturalWidth>0){
+    ctx.save();ctx.globalAlpha=.92;
+    const mountainW=256,mountainH=224,mountainOffset=(cameraX*.12)%mountainW;
+    for(let i=-1;i<Math.ceil(w/mountainW)+2;i++)ctx.drawImage(mountainImg,i*mountainW-mountainOffset,h*.43,mountainW,mountainH);
+    ctx.restore();
+  }
+
   ctx.fillStyle=theme.sun;
   ctx.beginPath();
   ctx.arc(w - 65, 65, 28, 0, Math.PI * 2);
@@ -344,7 +361,7 @@ function frame(t) {
   for(let i=0;i<20;i++){
    const coinX=320+i*240;if(collectedCoinIds.has(i))continue;
    const coinY=terrain(coinX)-42;
-   if(Math.abs(x-coinX)<25){collectedCoinIds.add(i);coinBalance++;localStorage.setItem("hcm_coins",String(coinBalance));localStorage.setItem("hcm_collected_"+stageIndex,JSON.stringify([...collectedCoinIds]));coinCountText.textContent="🪙 "+coinBalance;continue;}
+   if(Math.abs(x-coinX)<25){collectedCoinIds.add(i);coinBalance++;localStorage.setItem("hcm_coins",String(coinBalance));localStorage.setItem("hcm_collected_"+stageIndex,JSON.stringify([...collectedCoinIds]));coinCountText.textContent=String(coinBalance);continue;}
    const screenX=coinX-cameraX;
    if(screenX>-30&&screenX<w+30&&coinImg.complete&&coinImg.naturalWidth>0)ctx.drawImage(coinImg,screenX-13,coinY-13,26,26);
   }
