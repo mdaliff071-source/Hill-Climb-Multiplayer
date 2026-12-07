@@ -135,13 +135,21 @@ resize();
 
 function hold(id, setter) {
   const b = document.getElementById(id);
+  if (!b) return;
   b.addEventListener("pointerdown", e => {
     e.preventDefault();
+    try { b.setPointerCapture(e.pointerId); } catch {}
     setter(true);
   });
-
-  for (const ev of ["pointerup", "pointercancel", "pointerleave"])
-    b.addEventListener(ev, () => setter(false));
+  const release = () => setter(false);
+  b.addEventListener("pointerup", release);
+  b.addEventListener("pointercancel", release);
+  b.addEventListener("lostpointercapture", release);
+  // Touch fallback for older Android WebViews that miss pointer events.
+  b.addEventListener("touchstart", e => { e.preventDefault(); setter(true); }, {passive:false});
+  b.addEventListener("touchend", release);
+  b.addEventListener("touchcancel", release);
+  window.addEventListener("blur", release);
 }
 
 hold("gas", v => gas = v);
