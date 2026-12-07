@@ -6,7 +6,7 @@ const distanceText = document.getElementById("distance");
 
 // PNG assets
 const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image();
-surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";lavaFramesImg.src="lava_frames.png";
+surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";lavaFramesImg.src="lava_frames.jpg";
 let roadPattern=null;
 surfaceImg.onload=()=>{roadPattern=ctx.createPattern(surfaceImg,"repeat");};
 const stageNames=["Green Hills","Desert Run","Snow Peaks","Lava Ridge","Night Valley"];
@@ -25,7 +25,7 @@ let coinBalance=Math.max(0,Number(localStorage.getItem("hcm_coins")||0));
 let collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));
 const coinCountText=document.getElementById("coinCount"),stageNameText=document.getElementById("stageName");
 coinCountText.textContent="🪙 "+coinBalance;stageNameText.textContent=stageNames[stageIndex];
-stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;speed=0;angle=0;fuel=100;gameOver=false;stageComplete=false;collectedFuelIds.clear();gameOverlay.hidden=true;document.getElementById("gameOverlayTitle").textContent="OUT OF FUEL";document.getElementById("gameOverlayText").textContent="Collect fuel cans to keep driving.";document.getElementById("restartGame").textContent="RESTART";updateFuelHud();});
+stageSelect.addEventListener("change",()=>{stageIndex=Number(stageSelect.value)||0;localStorage.setItem("hcm_stage",String(stageIndex));collectedCoinIds=new Set(JSON.parse(localStorage.getItem("hcm_collected_"+stageIndex)||"[]"));stageNameText.textContent=stageNames[stageIndex];updateGaragePreview();x=100;y=terrain(x)-45;verticalVelocity=0;speed=0;angle=0;fuel=100;gameOver=false;stageComplete=false;collectedFuelIds.clear();gameOverlay.hidden=true;document.getElementById("gameOverlayTitle").textContent="OUT OF FUEL";document.getElementById("gameOverlayText").textContent="Collect fuel cans to keep driving.";document.getElementById("restartGame").textContent="RESTART";updateFuelHud();});
 carSelect.addEventListener("change",()=>{carIndex=Number(carSelect.value)||0;localStorage.setItem("hcm_car",String(carIndex));updateGaragePreview();updateBoostVisibility();y=terrain(x)-45;});
 
 let ws, myId = null, players = [], remotePlayers = new Map(), x = 100, y = 0, pingTimer = null, pingStarted = 0;
@@ -62,12 +62,13 @@ function connect() {
           if (old) {
             old.targetX = Number(p.x) || 0;
             old.targetAngle = Number(p.angle) || 0;
+            old.targetY = Number(p.y) || 0;
             old.name = p.name || "Racer";
             old.carIndex = p.carIndex || 0;
             old.stageIndex = p.stageIndex || 0;
           } else {
             const px = Number(p.x) || 0;
-            remotePlayers.set(p.id, {x:px,targetX:px,angle:Number(p.angle)||0,targetAngle:Number(p.angle)||0,name:p.name||"Racer",carIndex:p.carIndex||0,stageIndex:p.stageIndex||0});
+            remotePlayers.set(p.id, {x:px,targetX:px,y:Number(p.y)||0,targetY:Number(p.y)||0,angle:Number(p.angle)||0,targetAngle:Number(p.angle)||0,name:p.name||"Racer",carIndex:p.carIndex||0,stageIndex:p.stageIndex||0});
           }
         }
         for (const id of remotePlayers.keys()) if (!seen.has(id)) remotePlayers.delete(id);
@@ -266,7 +267,7 @@ function frame(t) {
   ctx.fill();
 
   drawTerrain(w, h);
-  if(stageIndex===3&&lavaFramesImg.complete&&lavaFramesImg.naturalWidth>=512){const fi=Math.floor(t/180)%4;ctx.save();ctx.beginPath();const cs=Math.floor(cameraX/24)*24;ctx.moveTo(0,h+80);for(let wx=cs;wx<=cameraX+w+24;wx+=24)ctx.lineTo(wx-cameraX,terrain(wx)+14);ctx.lineTo(w,h+80);ctx.closePath();ctx.clip();for(let wx=cs;wx<cameraX+w+160;wx+=128){ctx.drawImage(lavaFramesImg,fi*128,0,128,128,wx-cameraX,terrain(wx)+16,150,145);}ctx.restore();}
+  if(stageIndex===3&&lavaFramesImg.complete&&lavaFramesImg.naturalWidth>=256){const fi=Math.floor(t/180)%4;ctx.save();ctx.beginPath();const cs=Math.floor(cameraX/24)*24;ctx.moveTo(0,h+80);for(let wx=cs;wx<=cameraX+w+24;wx+=24)ctx.lineTo(wx-cameraX,terrain(wx)+14);ctx.lineTo(w,h+80);ctx.closePath();ctx.clip();for(let wx=cs;wx<cameraX+w+160;wx+=128){ctx.drawImage(lavaFramesImg,fi*64,0,64,64,wx-cameraX,terrain(wx)+16,150,145);}ctx.restore();}
   stageProgress.value=Math.min(100,(x/finishX)*100);
   const finishScreenX=finishX-cameraX;
   if(finishScreenX>-20&&finishScreenX<w+20){ctx.save();ctx.translate(finishScreenX,terrain(finishX));ctx.fillStyle="#f5f5f5";ctx.fillRect(-2,-92,4,92);for(let row=0;row<6;row++)for(let col=0;col<4;col++){ctx.fillStyle=(row+col)%2?"#fff":"#202633";ctx.fillRect(2+col*9,-90+row*9,9,9);}ctx.restore();}
@@ -275,8 +276,9 @@ function frame(t) {
   for (const p of remotePlayers.values()) {
     p.x += (p.targetX - p.x) * (1 - Math.exp(-dt * 13));
     p.angle += (p.targetAngle - p.angle) * (1 - Math.exp(-dt * 13));
+    p.y += ((p.targetY??(terrain(p.x)-15))-p.y)*(1-Math.exp(-dt*13));
     const sx = p.x - cameraX;
-    const otherGround = terrain(p.x);
+    const otherGround = p.carIndex===5?p.y:terrain(p.x);
     if (sx > -100 && sx < w + 100 && p.stageIndex === stageIndex) {
       drawCar(sx,otherGround,p.angle,p.name,p.carIndex);
     }
