@@ -135,12 +135,13 @@ resize();
 
 function hold(id, setter) {
   const b = document.getElementById(id);
-  if (!b) return;
+  if (!b) { console.error("Missing control button:", id); return; }
+  b.disabled = false;
   b.addEventListener("pointerdown", e => {
     e.preventDefault();
     try { b.setPointerCapture(e.pointerId); } catch {}
     setter(true);
-  });
+  }, {passive:false});
   const release = () => setter(false);
   b.addEventListener("pointerup", release);
   b.addEventListener("pointercancel", release);
