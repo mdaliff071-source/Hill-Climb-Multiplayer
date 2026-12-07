@@ -1,5 +1,5 @@
 const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", {alpha:false, desynchronized:true});
 const connection = document.getElementById("connection");
 const positionText = document.getElementById("position");
 const distanceText = document.getElementById("distance");
@@ -7,6 +7,8 @@ const distanceText = document.getElementById("distance");
 // PNG assets
 const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image();
 surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";
+let roadPattern=null;
+surfaceImg.onload=()=>{roadPattern=ctx.createPattern(surfaceImg,"repeat");};
 const stageNames=["Green Hills","Desert Run","Snow Peaks","Lava Ridge","Night Valley"];
 const stageDescriptions=["Rolling green slopes and sunny skies.","Warm dunes and long desert climbs.","Icy peaks with pale blue skies.","Glowing ridges beneath a volcanic sunset.","A quiet night run under a blue moon."];
 const carNames=["RED BUGGY","BLUE PICKUP","YELLOW RALLY","GREEN MONSTER","PURPLE X-RACER"];
@@ -80,7 +82,7 @@ const stageThemes=[
 
 function resize() {
   const r = canvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
   canvas.width = Math.max(1, Math.floor(r.width * dpr));
   canvas.height = Math.max(1, Math.floor(r.height * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -123,87 +125,44 @@ function drawCar(px,groundY,a,label,selectedCar=0){
 
 // Draw terrain with the curved surface PNG.
 function drawTerrain(w, h) {
-  ctx.save();
-  ctx.translate(-cameraX, 0);
-
-  // Sample a continuous terrain shape at small intervals.
-  const start = Math.floor(cameraX / 4) * 4;
-  const end = cameraX + w + 20;
-  const step = 4;
-
-  // Continuous dirt body beneath the road.
-  ctx.beginPath();
-  ctx.moveTo(start, h + 80);
-  for (let px = start; px <= end; px += step) {
-    ctx.lineTo(px, terrain(px) + 12);
-  }
-  ctx.lineTo(end, h + 80);
-  ctx.closePath();
-
   const theme=stageThemes[stageIndex];
+  const start=Math.floor(cameraX/12)*12;
+  const end=cameraX+w+24;
+  const step=12;
+
+  // One road outline and one patterned stroke: no per-segment transforms.
+  ctx.beginPath();
+  ctx.moveTo(start,h+80);
+  for(let px=start;px<=end;px+=step)ctx.lineTo(px,terrain(px)+12);
+  ctx.lineTo(end,h+80);
+  ctx.closePath();
   const dirt=ctx.createLinearGradient(0,420,0,h+80);
-  dirt.addColorStop(0,theme.dirt1);dirt.addColorStop(1,theme.dirt2);
-  ctx.fillStyle = dirt;
+  dirt.addColorStop(0,theme.dirt1);
+  dirt.addColorStop(1,theme.dirt2);
+  ctx.fillStyle=dirt;
   ctx.fill();
 
-  // Draw surface.png in short pieces, rotating each piece to follow
-  // the local slope. This makes the texture bend with the road instead
-  // of repeating as a flat horizontal strip.
-  if (surfaceImg.complete && surfaceImg.naturalWidth > 0) {
-    const imageWidth = surfaceImg.naturalWidth;
-    const imageHeight = surfaceImg.naturalHeight;
-    for (let px = start; px < end; px += step) {
-      const segmentWidth = Math.min(step, end - px);
-      const slope = (terrain(px + 2) - terrain(px - 2)) / 4;
-      const rotation = Math.atan(slope);
-      const sourceX = ((Math.floor(px / step) * step) % imageWidth + imageWidth) % imageWidth;
-      const sourceWidth = Math.min(segmentWidth, imageWidth - sourceX);
-
-      ctx.save();
-      ctx.translate(px, terrain(px));
-      ctx.rotate(rotation);
-      ctx.filter=theme.filter;
-      ctx.drawImage(surfaceImg,sourceX,0,sourceWidth,imageHeight,0,-1,sourceWidth+1,imageHeight+4);
-      ctx.filter="none";
-      ctx.restore();
-
-      // Handle the rare source-image wrap at the end of the PNG.
-      if (sourceWidth < segmentWidth) {
-        ctx.save();
-        ctx.translate(px + sourceWidth, terrain(px + sourceWidth));
-        ctx.rotate(rotation);
-        ctx.filter=theme.filter;
-        ctx.drawImage(surfaceImg,0,0,segmentWidth-sourceWidth,imageHeight,0,-1,segmentWidth-sourceWidth+1,imageHeight+4);
-        ctx.filter="none";
-        ctx.restore();
-      }
-    }
-  } else {
-    ctx.strokeStyle = "#62b832";
-    ctx.lineWidth = 8;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    for (let px = start; px <= end; px += step) {
-      if (px === start) ctx.moveTo(px, terrain(px));
-      else ctx.lineTo(px, terrain(px));
-    }
-    ctx.stroke();
-  }
-
-  // Small highlight on the grass edge.
   ctx.beginPath();
-  for (let px = start; px <= end; px += step) {
-    if (px === start) ctx.moveTo(px, terrain(px) - 1);
-    else ctx.lineTo(px, terrain(px) - 1);
+  for(let px=start;px<=end;px+=step){
+    if(px===start)ctx.moveTo(px,terrain(px));
+    else ctx.lineTo(px,terrain(px));
   }
-  ctx.strokeStyle=stageThemes[stageIndex].edge;
-  ctx.lineWidth = 1.5;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  ctx.lineJoin="round";
+  ctx.lineCap="round";
+  ctx.lineWidth=11;
+  ctx.strokeStyle=roadPattern||theme.edge;
   ctx.stroke();
 
-  ctx.restore();
+  ctx.beginPath();
+  for(let px=start;px<=end;px+=step){
+    if(px===start)ctx.moveTo(px,terrain(px)-1);
+    else ctx.lineTo(px,terrain(px)-1);
+  }
+  ctx.strokeStyle=theme.edge;
+  ctx.lineWidth=2;
+  ctx.stroke();
 }
+
 function frame(t) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
