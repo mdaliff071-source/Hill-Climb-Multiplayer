@@ -126,12 +126,12 @@ function drawCar(px,groundY,a,label,selectedCar=0){
 // Draw terrain with the curved surface PNG.
 function drawTerrain(w, h) {
   const theme=stageThemes[stageIndex];
-  // Terrain is stored in world coordinates; convert every point to screen coordinates.
-  const start=Math.floor(cameraX/12)*12;
+  const start=Math.floor(cameraX/24)*24;
   const end=cameraX+w+24;
-  const step=12;
+  const step=24;
   const screenX=worldX=>worldX-cameraX;
 
+  // Fill the dirt below the complete rolling track.
   ctx.beginPath();
   ctx.moveTo(screenX(start),h+80);
   for(let px=start;px<=end;px+=step)ctx.lineTo(screenX(px),terrain(px)+12);
@@ -143,17 +143,35 @@ function drawTerrain(w, h) {
   ctx.fillStyle=dirt;
   ctx.fill();
 
-  ctx.beginPath();
-  for(let px=start;px<=end;px+=step){
-    if(px===start)ctx.moveTo(screenX(px),terrain(px));
-    else ctx.lineTo(screenX(px),terrain(px));
+  // Rotate short surface-texture pieces to follow each slope.
+  if(surfaceImg.complete && surfaceImg.naturalWidth>0){
+    for(let px=start;px<end;px+=step){
+      const next=Math.min(px+step,end);
+      const y1=terrain(px),y2=terrain(next);
+      const dx=next-px,dy=y2-y1;
+      const length=Math.hypot(dx,dy)+2;
+      const midX=(px+next)*0.5-cameraX;
+      const midY=(y1+y2)*0.5;
+      ctx.save();
+      ctx.translate(midX,midY);
+      ctx.rotate(Math.atan2(dy,dx));
+      ctx.drawImage(surfaceImg,-length*0.5,-5,length,11);
+      ctx.restore();
+    }
+  } else {
+    ctx.beginPath();
+    for(let px=start;px<=end;px+=step){
+      if(px===start)ctx.moveTo(screenX(px),terrain(px));
+      else ctx.lineTo(screenX(px),terrain(px));
+    }
+    ctx.lineJoin="round";
+    ctx.lineCap="round";
+    ctx.lineWidth=11;
+    ctx.strokeStyle=theme.edge;
+    ctx.stroke();
   }
-  ctx.lineJoin="round";
-  ctx.lineCap="round";
-  ctx.lineWidth=11;
-  ctx.strokeStyle=roadPattern||theme.edge;
-  ctx.stroke();
 
+  // Thin colored lip follows the same rolling terrain curve.
   ctx.beginPath();
   for(let px=start;px<=end;px+=step){
     if(px===start)ctx.moveTo(screenX(px),terrain(px)-1);
@@ -161,6 +179,7 @@ function drawTerrain(w, h) {
   }
   ctx.strokeStyle=theme.edge;
   ctx.lineWidth=2;
+  ctx.lineJoin="round";
   ctx.stroke();
 }
 
