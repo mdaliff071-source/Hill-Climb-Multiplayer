@@ -6,9 +6,12 @@ const distanceText = document.getElementById("distance");
 
 // PNG assets
 const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image();
-surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";lavaFramesImg.src="lava_frames.jpg";
+surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";
+lavaFramesImg.onload=()=>console.info("Lava sprite loaded:",lavaFramesImg.naturalWidth+"x"+lavaFramesImg.naturalHeight);
+lavaFramesImg.onerror=()=>console.error("Lava sprite failed to load: lava_frames.jpg");
+lavaFramesImg.src="lava_frames.jpg?v=lava-flow-3";
 let lavaSplit={frame_width:64,frame_height:64,frames:4,frame_duration_ms:180,scroll_speed:0.035,tile_width:150,tile_height:145};
-fetch("lava-frame.split").then(r=>r.ok?r.text():"").then(raw=>{for(const line of raw.split(/\\r?\\n/)){const p=line.split("=");if(p.length===2&&p[0].trim() in lavaSplit){const n=Number(p[1]);if(Number.isFinite(n)&&n>0)lavaSplit[p[0].trim()]=n;}}}).catch(()=>{});
+fetch("lava-frame.split?v=lava-flow-3").then(r=>r.ok?r.text():"").then(raw=>{for(const line of raw.split(/\r?\n/)){const p=line.split("=");if(p.length===2&&p[0].trim() in lavaSplit){const n=Number(p[1]);if(Number.isFinite(n)&&n>0)lavaSplit[p[0].trim()]=n;}}}).catch(()=>{});
 let roadPattern=null;
 surfaceImg.onload=()=>{roadPattern=ctx.createPattern(surfaceImg,"repeat");};
 const stageNames=["Green Hills","Desert Run","Snow Peaks","Lava Ridge","Night Valley"];
