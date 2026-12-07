@@ -358,3 +358,5 @@ header {
 }
 
 #chatStatus{min-height:14px;margin:3px 0;color:#b9c8d8;font-size:9px;}
+
+#controls #boost{background:linear-gradient(180deg,#ffb347,#e45c21);color:#fff;font-weight:900;border:2px solid #ffd18a;}#controls #boost[hidden]{display:none!important;}#carPreview{display:flex;align-items:center;justify-content:center;font-size:44px;}
