@@ -334,3 +334,25 @@ header {
 
 /* Low-end Android canvas performance */
 #game{display:block;width:100%;height:100%;touch-action:none;contain:strict}
+
+
+/* Compact driving controls and in-room multiplayer chat */
+#controls{bottom:12px;padding:0 16px;z-index:4}
+#controls button{width:clamp(68px,16vw,88px);height:clamp(44px,10vh,54px);font-size:13px;border-width:2px;border-radius:14px}
+#chatPanel{position:absolute;right:10px;top:112px;z-index:6;width:min(230px,46vw);pointer-events:auto}
+#chatToggle{display:block;margin-left:auto;width:64px;height:32px;padding:0;border:1px solid #ffffff70;border-radius:10px;background:#18334f;color:#fff;font-size:11px}
+#chatWindow{margin-top:5px;padding:7px;border:1px solid #ffffff55;border-radius:12px;background:#14263deF;box-shadow:0 5px 18px #0005}
+#chatWindow[hidden]{display:none}
+#chatMessages{height:clamp(76px,18vh,130px);overflow-y:auto;overscroll-behavior:contain;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+#chatMessages p{margin:3px 0;color:#eef5ff}
+#chatMessages strong{color:#ffcf62}
+#chatMessages .chat-empty{color:#b9c8d8}
+#chatForm{display:flex;gap:4px;margin-top:6px}
+#chatInput{min-width:0;flex:1;height:30px;padding:0 7px;border:1px solid #7890a8;border-radius:7px;font-size:11px;color:#172033;background:#fff}
+#chatSend{width:48px;height:30px;padding:0;border:0;border-radius:7px;font-size:10px;background:#ffca54}
+@media(max-height:420px){
+ #chatPanel{top:96px;width:min(190px,40vw)}
+ #chatMessages{height:64px}
+ #controls{bottom:6px}
+ #controls button{height:40px;width:68px;font-size:11px}
+}
