@@ -70,6 +70,17 @@
 
   <div id="gameOverlay" hidden><section><strong id="gameOverlayTitle">OUT OF FUEL</strong><p id="gameOverlayText">Collect fuel cans to keep driving.</p><button id="restartGame" type="button">RESTART</button></section></div>
 
+  <div id="chatPanel" aria-label="Room chat">
+    <button id="chatToggle" type="button" aria-expanded="false">CHAT</button>
+    <section id="chatWindow" hidden>
+      <div id="chatMessages" aria-live="polite"><p class="chat-empty">Room chat · Say hello!</p></div>
+      <form id="chatForm">
+        <input id="chatInput" maxlength="180" autocomplete="off" placeholder="Message players...">
+        <button id="chatSend" type="submit">SEND</button>
+      </form>
+    </section>
+  </div>
+
   <div id="controls">
     <button id="brake">BRAKE</button>
     <button id="gas">GAS</button>
