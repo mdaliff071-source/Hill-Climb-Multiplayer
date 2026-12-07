@@ -29,6 +29,7 @@ export class RaceRoom extends DurableObject {
     server.accept();
 
     const id = crypto.randomUUID();
+    let lastChatAt = 0;
     const player = {
       id, name: "Racer", stageIndex: 0, carIndex: 0,
       x: 100, y: 0, angle: 0,
@@ -42,6 +43,17 @@ export class RaceRoom extends DurableObject {
         const p = this.players.get(id);
         if (!p) return;
         if (msg.type === "ping") { server.send(JSON.stringify({type:"pong",sent:msg.sent})); return; }
+        if (msg.type === "chat") {
+          const now = Date.now();
+          const text = String(msg.text || "").trim().slice(0, 180);
+          if (!text || now - lastChatAt < 500) return;
+          lastChatAt = now;
+          const packet = JSON.stringify({type:"chat", name:p.player.name, text, at:now});
+          for (const other of this.players.values()) {
+            try { other.socket.send(packet); } catch {}
+          }
+          return;
+        }
         if (msg.type === "join") {
           p.player.name=String(msg.name||"Racer").slice(0,16);p.player.carIndex=Math.max(0,Math.min(4,Number(msg.carIndex)||0));p.player.stageIndex=Math.max(0,Math.min(4,Number(msg.stageIndex)||0));
         }
