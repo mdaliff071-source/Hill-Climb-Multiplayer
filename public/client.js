@@ -6,6 +6,10 @@ const distanceText = document.getElementById("distance");
 
 // PNG assets
 const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image(),moonlanderImg=new Image(),mountainImg=new Image(),cloudImg=new Image(),fuelCanImg=new Image();
+const gasButtonImg=new Image(),brakeButtonImg=new Image(),boostButtonImg=new Image();
+gasButtonImg.src="button_gas.png";brakeButtonImg.src="button_brake.png";boostButtonImg.src="button_boost.png";
+function applyControlPng(buttonId,img){const button=document.getElementById(buttonId);if(button&&img){button.style.backgroundImage=`url("${img.src}")`;button.style.backgroundRepeat="no-repeat";button.style.backgroundPosition="center";button.style.backgroundSize="contain";button.style.backgroundColor="transparent";}}
+for(const [id,img] of [["gas",gasButtonImg],["brake",brakeButtonImg],["boost",boostButtonImg]]){img.onload=()=>applyControlPng(id,img);applyControlPng(id,img);}
 surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";moonlanderImg.src="moonlander.png?v=moonlander-png-1";mountainImg.src="mountain.png";cloudImg.src="cloud.png";fuelCanImg.src="fuel_can.png";
 lavaFramesImg.onload=()=>console.info("Lava sprite loaded:",lavaFramesImg.naturalWidth+"x"+lavaFramesImg.naturalHeight);
 lavaFramesImg.onerror=()=>console.error("Lava sprite failed to load: lava_frames.jpg");

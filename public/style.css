@@ -111,7 +111,7 @@ button {
 }
 
 #brake {
-  background: #ff7880;
+  background-color: transparent;
 }
 
 button:active {
@@ -315,7 +315,7 @@ header {
 #ping{font-variant-numeric:tabular-nums}
 #fullscreenToggle{width:auto;height:34px;padding:0 10px;border:1px solid #ffffff40;border-radius:9px;background:#243d58;color:#fff;font-size:12px}
 #controls button{box-shadow:0 5px 16px #0005}
-#gas{background:#a8e46c}
+#gas{background-color:transparent}
 #hud span{font-size:12px;backdrop-filter:blur(5px)}
 #mainMenu select:focus-visible,#mainMenu input:focus-visible,#mainMenu button:focus-visible,button:focus-visible{outline:3px solid #ffe18a;outline-offset:2px}
 @media(max-width:520px){
