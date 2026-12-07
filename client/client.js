@@ -66,11 +66,15 @@ function connect() {
 // Connection starts when the player presses PLAY.
 
 function terrain(px){
- if(stageIndex===1)return 435-Math.sin(px*.0024)*42-Math.sin(px*.006)*13;
- if(stageIndex===2)return 410-Math.sin(px*.002)*75-Math.sin(px*.006)*28;
- if(stageIndex===3)return 440-Math.sin(px*.004)*88-Math.sin(px*.009)*15;
- if(stageIndex===4)return 425-Math.sin(px*.0028)*60-Math.sin(px*.011)*20;
- return 430-Math.sin(px*.003)*65-Math.sin(px*.008)*22;
+ // Keep the road and car above the touch controls on short landscape/split-screen viewports.
+ const viewHeight=canvas.clientHeight||650;
+ const baseY=Math.min(430,Math.max(240,viewHeight*.62));
+ const scale=Math.min(1,viewHeight/650);
+ if(stageIndex===1)return baseY+5-Math.sin(px*.0024)*42*scale-Math.sin(px*.006)*13*scale;
+ if(stageIndex===2)return baseY-20-Math.sin(px*.002)*75*scale-Math.sin(px*.006)*28*scale;
+ if(stageIndex===3)return baseY+10-Math.sin(px*.004)*88*scale-Math.sin(px*.009)*15*scale;
+ if(stageIndex===4)return baseY-5-Math.sin(px*.0028)*60*scale-Math.sin(px*.011)*20*scale;
+ return baseY-Math.sin(px*.003)*65*scale-Math.sin(px*.008)*22*scale;
 }
 const stageThemes=[
  {sky1:"#69c8f1",sky2:"#d4f5ff",dirt1:"#87502b",dirt2:"#63351f",sun:"#fff2a6",filter:"none",edge:"#a5e85b"},
