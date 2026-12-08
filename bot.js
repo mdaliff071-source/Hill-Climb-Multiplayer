@@ -1,0 +1,13 @@
+export function updateBots(world,players,dt,now,addShot){
+ const HALF=1000,SIZE=400,RANGE=220,ATTACK=150;
+ for(const e of world.enemies){
+  const minX=-HALF+e.sx*SIZE+24,maxX=minX+SIZE-48,minY=-HALF+e.sy*SIZE+24,maxY=minY+SIZE-48;
+  const target=players.filter(p=>!p.respawnAt&&Math.max(0,Math.min(4,Math.floor((p.x+HALF)/SIZE)))===e.sx&&Math.max(0,Math.min(4,Math.floor((p.y+HALF)/SIZE)))===e.sy&&Math.hypot(p.x-e.x,p.y-e.y)<=RANGE).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
+  if(!target){e.state="idle";continue}
+  const dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy)||1;
+  e.angle=Math.atan2(dy,dx);e.state=d<=ATTACK?"attack":"chase";
+  if(d>ATTACK){e.x=Math.max(minX,Math.min(maxX,e.x+dx/d*65*dt));e.y=Math.max(minY,Math.min(maxY,e.y+dy/d*65*dt))}
+  e.cooldown-=dt;
+  if(d<=ATTACK&&e.cooldown<=0){const shot=addShot(world,e.x+Math.cos(e.angle)*20,e.y+Math.sin(e.angle)*20,e.angle,220,e.id,"enemy");shot.sx=e.sx;shot.sy=e.sy;e.cooldown=2.4+Math.random()*1.4}
+ }
+}
