@@ -1,20 +1,16 @@
 # Fleet-IO
 
-A fresh, original browser game project inspired by the broad space-exploration and fleet-growth ideas of Fleet.io.
+Mobile-first browser multiplayer space game prototype.
 
-## Current prototype
-- Top-down space exploration
-- Touch and keyboard movement
-- Energy orbs to collect
-- Simple ship upgrades
-- Procedurally distributed starfield
+## Current features
+- Main menu and pilot name
+- Online room browser, room creation and joining
+- Cloudflare Worker WebSocket endpoint
+- Durable Object room lobby with room membership and real-time player movement
+- Mobile joystick and keyboard controls
 
-## Run
-Open `index.html` in a modern browser. This is currently a local single-player prototype; online multiplayer and account sync are not implemented yet.
+## Cloudflare setup
+Deploy with Wrangler from a supported computer or through the connected Cloudflare Git integration. Android ARM Termux cannot run Wrangler's workerd runtime locally.
 
-## Project files
-- `index.html` — page structure
-- `style.css` — responsive mobile-first interface
-- `game.js` — canvas rendering and gameplay
-
-The project is being rebuilt from a clean root. Previous Hill Climb files are preserved on the `archive/hill-climb-final` branch.
+## Current limitations
+- This is the first multiplayer foundation. Player accounts, saved progression, combat, AI pirates, solar systems, energy pickups and regional matchmaking are not implemented yet.

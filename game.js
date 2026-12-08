@@ -1,36 +1,25 @@
 (()=>{"use strict";
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d",{alpha:false});
-const energyEl=document.getElementById("energy"),levelEl=document.getElementById("level"),upgradeBtn=document.getElementById("upgrade");
-let w=0,h=0,dpr=1,energy=0,level=1,worldX=0,worldY=0,moveX=0,moveY=0,last=0;
-const ship={x:0,y:0,angle:0,speed:230};
-const stars=Array.from({length:180},()=>({x:Math.random()*3000-1500,y:Math.random()*3000-1500,r:.4+Math.random()*1.5,a:.25+Math.random()*.7}));
-const orbs=Array.from({length:90},()=>({x:Math.random()*2600-1300,y:Math.random()*2600-1300,r:5+Math.random()*4,taken:false,phase:Math.random()*6.28}));
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.5);w=r.width;h=r.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener("resize",resize);resize();
-function hud(){energyEl.textContent=energy;levelEl.textContent=level;upgradeBtn.textContent="UPGRADE · "+(level*10);upgradeBtn.disabled=energy<level*10}
-upgradeBtn.addEventListener("click",()=>{const cost=level*10;if(energy>=cost){energy-=cost;level++;ship.speed+=22;hud()}});
-function worldToScreen(x,y){return{x:w/2+(x-worldX),y:h/2+(y-worldY)}}
-function draw(t,dt){
- ctx.fillStyle="#071426";ctx.fillRect(0,0,w,h);
- const grid=90,ox=((worldX%grid)+grid)%grid,oy=((worldY%grid)+grid)%grid;
- ctx.strokeStyle="#18304a55";ctx.lineWidth=1;ctx.beginPath();for(let x=-ox;x<w;x+=grid){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=-oy;y<h;y+=grid){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();
- for(const s of stars){const p=worldToScreen(s.x,s.y);if(p.x>-4&&p.x<w+4&&p.y>-4&&p.y<h+4){ctx.globalAlpha=s.a;ctx.fillStyle="#d9efff";ctx.beginPath();ctx.arc(p.x,p.y,s.r,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;
- for(const o of orbs){if(o.taken)continue;const p=worldToScreen(o.x,o.y);if(p.x<-20||p.x>w+20||p.y<-20||p.y>h+20)continue;const pulse=1+Math.sin(t*.003+o.phase)*.18;ctx.shadowBlur=16;ctx.shadowColor="#45e7ff";ctx.fillStyle="#52dfff";ctx.beginPath();ctx.arc(p.x,p.y,o.r*pulse,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#e8ffff";ctx.beginPath();ctx.arc(p.x-2,p.y-2,2,0,Math.PI*2);ctx.fill();if(Math.hypot(o.x-worldX,o.y-worldY)<24){o.taken=true;energy++;hud()}}
- // Original simple ship artwork
- ctx.save();ctx.translate(w/2,h/2);ctx.rotate(ship.angle);ctx.shadowBlur=18;ctx.shadowColor="#48cfff";ctx.fillStyle="#54cfff";ctx.beginPath();ctx.moveTo(21,0);ctx.lineTo(-13,-12);ctx.lineTo(-8,0);ctx.lineTo(-13,12);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#e9fbff";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.restore();
-}
-function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;const len=Math.hypot(moveX,moveY);if(len>.08){const nx=moveX/Math.max(1,len),ny=moveY/Math.max(1,len);worldX+=nx*ship.speed*dt;worldY+=ny*ship.speed*dt;ship.angle=Math.atan2(ny,nx)}draw(t,dt);requestAnimationFrame(frame)}
+const $=id=>document.getElementById(id),menu=$("menuScreen"),rooms=$("roomsScreen"),gameScreen=$("gameScreen");
+const connection=$("connection"),roomList=$("roomList"),roomMessage=$("roomMessage");
+let socket=null,playerName="Racer",roomId="",roomTitle="",myId="",players=[],energy=0,level=1;
+const canvas=$("game"),ctx=canvas.getContext("2d",{alpha:false});let w=0,h=0,dpr=1,last=0,moveX=0,moveY=0,active=false;
+const stars=Array.from({length:220},()=>({x:Math.random()*2600-1300,y:Math.random()*2600-1300,r:.4+Math.random()*1.5,a:.2+Math.random()*.8}));
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.5);w=r.width;h=r.height;canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener("resize",resize);
+function show(which){menu.hidden=which!=="menu";rooms.hidden=which!=="rooms";gameScreen.hidden=which!=="game";if(which==="game")setTimeout(resize,30)}
+function setConnection(text,ok=false){connection.textContent=text;connection.style.color=ok?"#75efa5":"#f4bd55"}
+async function api(path,options={}){const response=await fetch(path,{...options,headers:{"content-type":"application/json",...(options.headers||{})}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Server error");return data}
+async function loadRooms(){roomList.innerHTML='<div class="empty">Loading rooms…</div>';try{const data=await api("/api/rooms");roomList.innerHTML="";if(!data.rooms.length){roomList.innerHTML='<div class="empty">No rooms yet. Create one!</div>';return}for(const room of data.rooms){const card=document.createElement("div");card.className="room-card";const info=document.createElement("div"),title=document.createElement("h3"),desc=document.createElement("p"),button=document.createElement("button");title.textContent=room.name;desc.textContent=room.players+" / "+room.maxPlayers+" pilots · "+(room.private?"Private":"Public");button.textContent="JOIN";button.addEventListener("click",()=>joinRoom(room.id,room.name));info.append(title,desc);card.append(info,button);roomList.append(card)}}catch(e){roomList.innerHTML='<div class="empty">Could not load rooms. Check server deployment.</div>';roomMessage.textContent=e.message}}
+function enterLobby(){playerName=$("playerName").value.trim().slice(0,18)||"Pilot";$("playerName").value=playerName;show("rooms");roomMessage.textContent="Choose a room or create your own.";loadRooms()}
+async function createRoom(){const name=$("roomName").value.trim().slice(0,22)||playerName+"'s room";try{const result=await api("/api/rooms",{method:"POST",body:JSON.stringify({name,host:playerName})});$("roomName").value="";await loadRooms();joinRoom(result.room.id,result.room.name)}catch(e){roomMessage.textContent=e.message}}
+function joinRoom(id,name){roomId=id;roomTitle=name;players=[];energy=0;level=1;$("energy").textContent=energy;$("level").textContent=level;$("currentRoom").textContent=name;show("game");connectRoom()}
+function connectRoom(){if(socket)socket.close();setConnection("CONNECTING");const scheme=location.protocol==="https:"?"wss:":"ws:";socket=new WebSocket(scheme+"//"+location.host+"/ws?room="+encodeURIComponent(roomId)+"&name="+encodeURIComponent(playerName));socket.addEventListener("open",()=>setConnection("ONLINE",true));socket.addEventListener("message",event=>{let msg;try{msg=JSON.parse(event.data)}catch{return}if(msg.type==="welcome"){myId=msg.id;players=msg.players||[]}if(msg.type==="state"){players=msg.players||[];$("playerCount").textContent=players.length}if(msg.type==="error"){roomMessage.textContent=msg.error}});socket.addEventListener("close",()=>setConnection("DISCONNECTED"));socket.addEventListener("error",()=>setConnection("CONNECTION ERROR"))}
+function leaveRoom(){if(socket){socket.close();socket=null}show("rooms");loadRooms();setConnection("ONLINE",true)}
+function draw(t){ctx.fillStyle="#071426";ctx.fillRect(0,0,w,h);const me=players.find(p=>p.id===myId)||players[0]||{x:0,y:0,angle:0};const cameraX=me.x||0,cameraY=me.y||0,grid=100,ox=((cameraX%grid)+grid)%grid,oy=((cameraY%grid)+grid)%grid;ctx.strokeStyle="#18304a55";ctx.lineWidth=1;ctx.beginPath();for(let x=-ox;x<w;x+=grid){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=-oy;y<h;y+=grid){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();for(const s of stars){let x=w/2+s.x-cameraX*.22,y=h/2+s.y-cameraY*.22;if(x>-3&&x<w+3&&y>-3&&y<h+3){ctx.globalAlpha=s.a;ctx.fillStyle="#d9efff";ctx.beginPath();ctx.arc(x,y,s.r,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;for(const p of players){const x=w/2+(p.x-cameraX),y=h/2+(p.y-cameraY);ctx.save();ctx.translate(x,y);ctx.rotate(p.angle||0);ctx.shadowBlur=p.id===myId?18:10;ctx.shadowColor=p.color||"#48cfff";ctx.fillStyle=p.color||"#54cfff";ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-13,-12);ctx.lineTo(-8,0);ctx.lineTo(-13,12);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#eafaff";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle="#d9efff";ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillText(p.name||"Pilot",x,y-22)}}
+function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;if(!gameScreen.hidden){draw(t);if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"input",x:moveX,y:moveY}));}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-const joy=document.getElementById("joystick"),stick=document.getElementById("stick");let active=false;
-function point(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,lim=38,d=Math.hypot(dx,dy)||1;if(d>lim){dx=dx/d*lim;dy=dy/d*lim}moveX=dx/lim;moveY=dy/lim;stick.style.transform="translate("+dx+"px,"+dy+"px)"}
-joy.addEventListener("pointerdown",e=>{active=true;joy.setPointerCapture(e.pointerId);point(e)});
-joy.addEventListener("pointermove",e=>{if(active)point(e)});
-function release(){active=false;moveX=moveY=0;stick.style.transform="translate(0,0)"}
-joy.addEventListener("pointerup",release);joy.addEventListener("pointercancel",release);
-canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){moveX=(e.clientX-w/2)/Math.max(w/2,1);moveY=(e.clientY-h/2)/Math.max(h/2,1)}});
-canvas.addEventListener("pointermove",e=>{if(e.buttons&&e.pointerType==="mouse"){moveX=(e.clientX-w/2)/Math.max(w/2,1);moveY=(e.clientY-h/2)/Math.max(h/2,1)}});
-canvas.addEventListener("pointerup",()=>{if(!active)moveX=moveY=0});
-addEventListener("keydown",e=>{if(["ArrowUp","w","W"].includes(e.key))moveY=-1;if(["ArrowDown","s","S"].includes(e.key))moveY=1;if(["ArrowLeft","a","A"].includes(e.key))moveX=-1;if(["ArrowRight","d","D"].includes(e.key))moveX=1});
-addEventListener("keyup",e=>{if(["ArrowUp","w","W","ArrowDown","s","S"].includes(e.key))moveY=0;if(["ArrowLeft","a","A","ArrowRight","d","D"].includes(e.key))moveX=0});
-hud();
+$("playButton").addEventListener("click",enterLobby);$("backMenu").addEventListener("click",()=>show("menu"));$("createRoom").addEventListener("click",createRoom);$("refreshRooms").addEventListener("click",loadRooms);$("leaveRoom").addEventListener("click",leaveRoom);
+const joy=$("joystick"),stick=$("stick");function pointer(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,lim=38,d=Math.hypot(dx,dy)||1;if(d>lim){dx=dx/d*lim;dy=dy/d*lim}moveX=dx/lim;moveY=dy/lim;stick.style.transform="translate("+dx+"px,"+dy+"px)"}function release(){active=false;moveX=moveY=0;stick.style.transform="translate(0,0)"}joy.addEventListener("pointerdown",e=>{active=true;joy.setPointerCapture(e.pointerId);pointer(e)});joy.addEventListener("pointermove",e=>{if(active)pointer(e)});joy.addEventListener("pointerup",release);joy.addEventListener("pointercancel",release);
+addEventListener("keydown",e=>{if(["ArrowUp","w","W"].includes(e.key))moveY=-1;if(["ArrowDown","s","S"].includes(e.key))moveY=1;if(["ArrowLeft","a","A"].includes(e.key))moveX=-1;if(["ArrowRight","d","D"].includes(e.key))moveX=1});addEventListener("keyup",e=>{if(["ArrowUp","w","W","ArrowDown","s","S"].includes(e.key))moveY=0;if(["ArrowLeft","a","A","ArrowRight","d","D"].includes(e.key))moveX=0});
+setConnection("READY");show("menu");
 })();
