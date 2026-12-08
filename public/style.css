@@ -426,3 +426,10 @@ main{isolation:isolate}
 #controls #gas{background-image:url("ui-assets/button_gas_texture.png")}
 #controls #brake{background-image:url("ui-assets/button_brake_texture.png")}
 #controls #boost{background-image:url("ui-assets/button_boost_texture.png")}
+
+/* Keep UI text separate from textures: remove baked-in text/banner PNG backgrounds. */
+#stagePreview{background-image:none!important;border:1px solid #ffffff26!important;background:linear-gradient(135deg,#18334f,#0d1b2d)!important}
+#hud span{background-image:none!important;background:#244765!important;border:1px solid #ffffff25!important}
+#fuelHud{background:#14263dcc!important;border:1px solid #ffffff35!important}
+#stageProgressHud{background:#14263dcc!important;border:1px solid #ffffff35!important}
+#chatWindow{background:#14263def!important;border:1px solid #ffffff55!important}

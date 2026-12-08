@@ -300,13 +300,12 @@ function frame(t) {
     else if(cloudImg.complete&&cloudImg.naturalWidth>0)ctx.drawImage(cloudImg,i*190-offset,h*.13,cw,ch);
   }
   ctx.restore();
-  const mountainAsset=uiAssets.mountains;
-  if(mountainAsset&&mountainAsset.complete&&mountainAsset.naturalWidth>0){
-    ctx.save();ctx.globalAlpha=.94;const mw=Math.max(240,Math.min(360,mountainAsset.naturalWidth)),mh=mw*mountainAsset.naturalHeight/mountainAsset.naturalWidth,mo=(cameraX*.10)%mw;
-    for(let i=-1;i<Math.ceil(w/mw)+2;i++)ctx.drawImage(mountainAsset,i*mw-mo,h*.42,mw,mh);ctx.restore();
-  }else if(mountainImg.complete&&mountainImg.naturalWidth>0){
-    ctx.save();ctx.globalAlpha=.92;const mw=256,mh=224,mo=(cameraX*.12)%mw;
-    for(let i=-1;i<Math.ceil(w/mw)+2;i++)ctx.drawImage(mountainImg,i*mw-mo,h*.43,mw,mh);ctx.restore();
+  // Use the original clean mountain silhouette; the new banner image had text baked into it.
+  if(mountainImg.complete&&mountainImg.naturalWidth>0){
+    ctx.save();ctx.globalAlpha=.92;
+    const mw=256,mh=224,mo=(cameraX*.12)%mw;
+    for(let i=-1;i<Math.ceil(w/mw)+2;i++)ctx.drawImage(mountainImg,i*mw-mo,h*.43,mw,mh);
+    ctx.restore();
   }
   if(night&&uiAssets.moon.complete&&uiAssets.moon.naturalWidth>0)ctx.drawImage(uiAssets.moon,w-112,28,64,64);
   else{ctx.fillStyle=theme.sun;ctx.beginPath();ctx.arc(w-65,65,28,0,Math.PI*2);ctx.fill();}
