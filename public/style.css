@@ -412,7 +412,10 @@ main{isolation:isolate}
 }
 #controls button[hidden]{display:none!important}
 #mainMenu{z-index:1000}
-\n/* Moonlander garage preview */\n#carPreview{background-repeat:no-repeat;background-position:center;background-size:500% 100%}\n
+
+/* Moonlander garage preview */
+#carPreview{background-repeat:no-repeat;background-position:center;background-size:500% 100%}
+
 
 /* Clean UI skin: use only standalone icon/button/terrain art, never baked text panels. */
 #stagePreview{
@@ -420,7 +423,7 @@ main{isolation:isolate}
   border:1px solid #ffffff35!important;
   box-shadow:inset 0 1px 0 #ffffff18,0 6px 18px #0003;
 }
-#hud span{
+#hud > span{
   background-image:none!important;
   background-color:#244765!important;
   border:1px solid #ffffff30!important;
@@ -458,7 +461,7 @@ main{isolation:isolate}
 }
 @media(max-width:520px){
   #hud{gap:6px!important}
-  #hud span{padding:5px 7px!important;font-size:10px!important}
+  #hud > span{padding:5px 7px!important;font-size:10px!important}
   #fuelHud{top:52px!important;left:8px!important}
   #stageProgressHud{top:88px!important;left:8px!important}
   #chatPanel{top:132px!important}
