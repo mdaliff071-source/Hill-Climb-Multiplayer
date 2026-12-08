@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#071426"><title>Fleet-IO</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
  </div>
 </section>
 <section id="gameScreen" class="game-screen" hidden>
- <div class="gamebar"><button id="leaveRoom" class="ghost">← ROOMS</button><b id="currentRoom">ROOM</b><span>PLAYERS <b id="playerCount">1</b></span></div>
+ <div class="gamebar"><button id="leaveRoom" class="ghost">← ROOMS</button><b id="currentRoom">ROOM</b><span class="bar-actions"><span>PLAYERS <b id="playerCount">1</b></span><button id="fullscreenButton" class="ghost full-btn" type="button">⛶ FULL</button></span></div>
  <canvas id="game" aria-label="Fleet-IO multiplayer galaxy"></canvas>
  <div class="game-hud"><span>ENERGY <b id="energy">0</b></span><span>LEVEL <b id="level">1</b></span></div>
  <div class="hint">Drag joystick to fly · Stay with your fleet</div>
