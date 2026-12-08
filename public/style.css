@@ -387,7 +387,7 @@ header {
 
 #chatStatus{min-height:14px;margin:3px 0;color:#b9c8d8;font-size:9px;}
 
-#controls #boost{background:linear-gradient(180deg,#ffb347,#e45c21);color:#fff;font-weight:900;border:2px solid #ffd18a;}#controls #boost[hidden]{display:none!important;}#carPreview{display:flex;align-items:center;justify-content:center;font-size:44px;}
+#controls #boost{background-color:transparent!important;color:transparent!important;border:0!important;}#controls #boost[hidden]{display:none!important;}#carPreview{display:flex;align-items:center;justify-content:center;font-size:44px;}
 
 /* Ensure mobile driving buttons stay above the canvas and receive touch input. */
 #controls{z-index:30;pointer-events:none}
@@ -466,3 +466,6 @@ main{isolation:isolate}
   #stageProgressHud{top:88px!important;left:8px!important}
   #chatPanel{top:132px!important}
 }
+
+/* Canvas must fill the full playfield; the PNG road/terrain are drawn above its sky. */
+#game{background:#8bd7f5;}

@@ -9,7 +9,7 @@ const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesI
 const gasButtonImg=new Image(),brakeButtonImg=new Image(),boostButtonImg=new Image();
 gasButtonImg.src="ui-assets/button_gas_texture.png";brakeButtonImg.src="ui-assets/button_brake_texture.png";boostButtonImg.src="ui-assets/button_boost_texture.png";
 const uiAssets={};
-for(const [key,file] of Object.entries({nightSky:"background_night_sky.png",moon:"night_moon.png",grass:"ground_grass_tile.png",snow:"ground_snow_tile.png",lava:"ground_lava_tile.png",purple:"ground_purple_tile.png",water:"ground_water_tile.png",coinPickup:"coin_pickup.png",fuelPickup:"fuel_pickup.png"})){
+for(const [key,file] of Object.entries({nightSky:"background_night_sky.png",moon:"night_moon.png",finishFlag:"finish_flag.png",grass:"ground_grass_tile.png",snow:"ground_snow_tile.png",lava:"ground_lava_tile.png",purple:"ground_purple_tile.png",water:"ground_water_tile.png",coinPickup:"coin_pickup.png",fuelPickup:"fuel_pickup.png"})){
  const img=new Image();img.src="ui-assets/"+file;uiAssets[key]=img;
 }
 const cloudAssets=["cloud_1.png","cloud_2.png","cloud_3.png","cloud_4.png"].map(file=>{const img=new Image();img.src="ui-assets/"+file;return img;});
@@ -186,7 +186,7 @@ addEventListener("keyup", e => {
 
 // Draw one of five cars from the transparent sprite sheet.
 function drawCar(px,groundY,a,label,selectedCar=0){
- if(Number(selectedCar)===5){ctx.save();ctx.translate(px,groundY);ctx.rotate(a*.25);if(moonlanderImg.complete&&moonlanderImg.naturalWidth>0){ctx.drawImage(moonlanderImg,-67,-52,134,78);}else{ctx.fillStyle="#d9e1e8";ctx.fillRect(-25,-20,50,35);}if(boostHeld){ctx.fillStyle="#ff9d32";ctx.beginPath();ctx.moveTo(-48,17);ctx.lineTo(-37,43+Math.sin(performance.now()*.03)*7);ctx.lineTo(-26,17);ctx.fill();ctx.fillStyle="#fff0a0";ctx.beginPath();ctx.moveTo(-43,18);ctx.lineTo(-37,34+Math.sin(performance.now()*.03)*5);ctx.lineTo(-31,18);ctx.fill();}ctx.restore();ctx.fillStyle="#172033";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText(label,px,groundY-59);return;}
+ if(Number(selectedCar)===5){ctx.save();ctx.translate(px,groundY);ctx.rotate(a*.25);if(moonlanderImg.complete&&moonlanderImg.naturalWidth>0){ctx.drawImage(moonlanderImg,-67,-52,134,78);}ctx.restore();ctx.fillStyle="#172033";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText(label,px,groundY-59);return;}
  ctx.save();ctx.translate(px,groundY-16);ctx.rotate(a);
  const index=Math.max(0,Math.min(4,Number(selectedCar)||0));
  if(carsImg.complete&&carsImg.naturalWidth>=400)ctx.drawImage(carsImg,index*80,0,80,64,-36,-28,72,58);
@@ -195,71 +195,45 @@ function drawCar(px,groundY,a,label,selectedCar=0){
 }
 
 // Draw terrain with the curved surface PNG.
-function drawTerrain(w, h) {
-  const theme=stageThemes[stageIndex];
-  const start=Math.floor(cameraX/24)*24;
-  const end=cameraX+w+24;
-  const step=24;
+function drawTerrain(w,h){
+  const start=Math.floor(cameraX/24)*24,end=cameraX+w+24,step=24;
   const screenX=worldX=>worldX-cameraX;
-
-  // Fill the dirt below the complete rolling track.
+  // Terrain silhouette is the physical track; its visible surface uses PNG texture.
   ctx.beginPath();
-  ctx.moveTo(screenX(start),h+80);
+  ctx.moveTo(0,h+80);
   for(let px=start;px<=end;px+=step)ctx.lineTo(screenX(px),terrain(px)+12);
-  ctx.lineTo(screenX(end),h+80);
+  ctx.lineTo(w,h+80);
   ctx.closePath();
-  const dirt=ctx.createLinearGradient(0,420,0,h+80);
-  dirt.addColorStop(0,theme.dirt1);
-  dirt.addColorStop(1,theme.dirt2);
+  const dirt=ctx.createLinearGradient(0,h*.38,0,h+80);
+  dirt.addColorStop(0,stageThemes[stageIndex].dirt1);
+  dirt.addColorStop(1,stageThemes[stageIndex].dirt2);
   ctx.fillStyle=dirt;
   ctx.fill();
   const groundKey=stageIndex===2?"snow":stageIndex===3?"lava":stageIndex===4?"purple":"grass";
-  const groundPattern=groundPatterns[groundKey];
-  if(groundPattern){
-    ctx.save();ctx.beginPath();ctx.moveTo(screenX(start),h+80);
+  const pattern=groundPatterns[groundKey];
+  if(pattern){
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(0,h+80);
     for(let px=start;px<=end;px+=step)ctx.lineTo(screenX(px),terrain(px)+12);
-    ctx.lineTo(screenX(end),h+80);ctx.closePath();ctx.clip();
-    ctx.globalAlpha=stageIndex===3?.34:.48;ctx.fillStyle=groundPattern;ctx.fillRect(screenX(start),0,end-start,h+80);ctx.restore();
+    ctx.lineTo(w,h+80);ctx.closePath();ctx.clip();
+    ctx.globalAlpha=stageIndex===3?.88:.72;
+    ctx.fillStyle=pattern;ctx.fillRect(0,0,w,h+80);
+    ctx.restore();
   }
-
-  // Rotate short surface-texture pieces to follow each slope.
-  if(surfaceImg.complete && surfaceImg.naturalWidth>0){
+  // Repeating surface.png follows the actual slopes; no hand-painted road segments.
+  if(surfaceImg.complete&&surfaceImg.naturalWidth>0){
     for(let px=start;px<end;px+=step){
-      const next=Math.min(px+step,end);
-      const y1=terrain(px),y2=terrain(next);
-      const dx=next-px,dy=y2-y1;
-      const length=Math.hypot(dx,dy)+2;
-      const midX=(px+next)*0.5-cameraX;
-      const midY=(y1+y2)*0.5;
-      ctx.save();
-      ctx.translate(midX,midY);
+      const nx=Math.min(px+step,end),y1=terrain(px),y2=terrain(nx);
+      const dx=nx-px,dy=y2-y1,len=Math.hypot(dx,dy)+2;
+      ctx.save();ctx.translate((px+nx)*.5-cameraX,(y1+y2)*.5);
       ctx.rotate(Math.atan2(dy,dx));
-      ctx.drawImage(surfaceImg,-length*0.5,-5,length,11);
+      ctx.drawImage(surfaceImg,-len*.5,-5,len,11);
       ctx.restore();
     }
-  } else {
-    ctx.beginPath();
-    for(let px=start;px<=end;px+=step){
-      if(px===start)ctx.moveTo(screenX(px),terrain(px));
-      else ctx.lineTo(screenX(px),terrain(px));
-    }
-    ctx.lineJoin="round";
-    ctx.lineCap="round";
-    ctx.lineWidth=11;
-    ctx.strokeStyle=theme.edge;
-    ctx.stroke();
   }
-
-  // Thin colored lip follows the same rolling terrain curve.
   ctx.beginPath();
-  for(let px=start;px<=end;px+=step){
-    if(px===start)ctx.moveTo(screenX(px),terrain(px)-1);
-    else ctx.lineTo(screenX(px),terrain(px)-1);
-  }
-  ctx.strokeStyle=theme.edge;
-  ctx.lineWidth=2;
-  ctx.lineJoin="round";
-  ctx.stroke();
+  for(let px=start;px<=end;px+=step){if(px===start)ctx.moveTo(screenX(px),terrain(px)-1);else ctx.lineTo(screenX(px),terrain(px)-1);}
+  ctx.strokeStyle=stageThemes[stageIndex].edge;ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
 }
 
 function frame(t) {
@@ -308,44 +282,21 @@ function frame(t) {
     ctx.restore();
   }
   if(night&&uiAssets.moon.complete&&uiAssets.moon.naturalWidth>0)ctx.drawImage(uiAssets.moon,w-112,28,64,64);
-  else{ctx.fillStyle=theme.sun;ctx.beginPath();ctx.arc(w-65,65,28,0,Math.PI*2);ctx.fill();}
+  
 
   drawTerrain(w, h);
-  if(stageIndex===3){
-    ctx.save();
-    ctx.beginPath();
-    const cs=Math.floor(cameraX/24)*24;
-    ctx.moveTo(0,h+80);
-    for(let wx=cs;wx<=cameraX+w+24;wx+=24)ctx.lineTo(wx-cameraX,terrain(wx)+14);
-    ctx.lineTo(w,h+80);
-    ctx.closePath();
-    ctx.clip();
-    const lavaGradient=ctx.createLinearGradient(0,h*0.55,0,h+80);
-    lavaGradient.addColorStop(0,"#ff8a24");
-    lavaGradient.addColorStop(0.35,"#d92d12");
-    lavaGradient.addColorStop(1,"#260b13");
-    ctx.fillStyle=lavaGradient;
-    ctx.fillRect(0,0,w,h+80);
-    for(let k=0;k<Math.ceil(w/72)+2;k++){
-      const lx=((k*72-(t*0.09)%72)+w+72)% (w+72)-36;
-      const ly=h*0.74+Math.sin(t*0.002+k*1.7)*24;
-      ctx.strokeStyle=k%2?"rgba(255,190,55,.85)":"rgba(255,65,12,.9)";
-      ctx.lineWidth=5+(k%3)*2;
-      ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+42,ly-10+Math.sin(t*0.003+k)*8);ctx.stroke();
+  // Lava Ridge uses the supplied animated lava PNG strip over the PNG-textured terrain.
+  if(stageIndex===3&&lavaFramesImg.complete&&lavaFramesImg.naturalWidth>=lavaSplit.frame_width*lavaSplit.frames){
+    const first=Math.floor(cameraX/lavaSplit.tile_width)*lavaSplit.tile_width;
+    const fi=Math.floor(t/lavaSplit.frame_duration_ms)%lavaSplit.frames;
+    const offset=(t*lavaSplit.scroll_speed)%lavaSplit.tile_width;
+    for(let wx=first-lavaSplit.tile_width;wx<cameraX+w+lavaSplit.tile_width;wx+=lavaSplit.tile_width){
+      ctx.drawImage(lavaFramesImg,fi*lavaSplit.frame_width,0,lavaSplit.frame_width,lavaSplit.frame_height,wx-cameraX-offset,terrain(wx)+13,lavaSplit.tile_width,lavaSplit.tile_height);
     }
-    if(lavaFramesImg.complete&&lavaFramesImg.naturalWidth>=lavaSplit.frame_width*lavaSplit.frames){
-      const fi=Math.floor(t/lavaSplit.frame_duration_ms)%lavaSplit.frames;
-      const offset=(t*lavaSplit.scroll_speed)%lavaSplit.tile_width;
-      for(let wx=cs-lavaSplit.tile_width;wx<cameraX+w+lavaSplit.tile_width;wx+=lavaSplit.tile_width){
-        const sx=wx-cameraX-offset;
-        ctx.drawImage(lavaFramesImg,fi*lavaSplit.frame_width,0,lavaSplit.frame_width,lavaSplit.frame_height,sx,terrain(wx)+16,lavaSplit.tile_width,lavaSplit.tile_height);
-      }
-    }
-    ctx.restore();
   }
   stageProgress.value=Math.min(100,(x/finishX)*100);
   const finishScreenX=finishX-cameraX;
-  if(finishScreenX>-20&&finishScreenX<w+20){ctx.save();ctx.translate(finishScreenX,terrain(finishX));ctx.fillStyle="#f5f5f5";ctx.fillRect(-2,-92,4,92);for(let row=0;row<6;row++)for(let col=0;col<4;col++){ctx.fillStyle=(row+col)%2?"#fff":"#202633";ctx.fillRect(2+col*9,-90+row*9,9,9);}ctx.restore();}
+  if(finishScreenX>-40&&finishScreenX<w+40&&uiAssets.finishFlag&&uiAssets.finishFlag.complete&&uiAssets.finishFlag.naturalWidth>0)ctx.drawImage(uiAssets.finishFlag,finishScreenX-18,terrain(finishX)-96,54,96);
 
   // Smooth remote-player movement between network snapshots.
   for (const p of remotePlayers.values()) {
@@ -366,7 +317,7 @@ function frame(t) {
    const canX=900+i*900;if(collectedFuelIds.has(i))continue;
    const canY=terrain(canX)-35;
    if(Math.abs(x-canX)<28){collectedFuelIds.add(i);fuel=Math.min(100,fuel+32);continue;}
-   const sx=canX-cameraX;if(sx>-25&&sx<w+25){if(uiAssets.fuelPickup.complete&&uiAssets.fuelPickup.naturalWidth>0)ctx.drawImage(uiAssets.fuelPickup,sx-14,canY-18,28,36);else if(fuelCanImg.complete&&fuelCanImg.naturalWidth>0)ctx.drawImage(fuelCanImg,sx-13,canY-17,26,34);else{ctx.save();ctx.translate(sx,canY);ctx.fillStyle="#e94c43";ctx.fillRect(-8,-12,16,20);ctx.fillStyle="#ffd66b";ctx.fillRect(-4,-16,8,5);ctx.fillStyle="#fff3d2";ctx.fillRect(-4,-5,8,7);ctx.restore();}}
+   const sx=canX-cameraX;if(sx>-25&&sx<w+25){if(uiAssets.fuelPickup.complete&&uiAssets.fuelPickup.naturalWidth>0)ctx.drawImage(uiAssets.fuelPickup,sx-14,canY-18,28,36);else if(fuelCanImg.complete&&fuelCanImg.naturalWidth>0)ctx.drawImage(fuelCanImg,sx-13,canY-17,26,34);}
   }
   updateFuelHud();
 
