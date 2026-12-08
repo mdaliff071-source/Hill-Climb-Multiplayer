@@ -16,3 +16,18 @@ footer{height:25px;min-height:25px;flex:none;text-align:center;padding:5px;font-
 
 .fire-button{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(28px + var(--safe-bottom));width:clamp(72px,19vw,94px);height:clamp(72px,19vw,94px);border-radius:50%;border:2px solid #ff9aa8aa;background:radial-gradient(circle at 35% 30%,#ff9b75,#d83258 72%);box-shadow:0 0 24px #ff476655,inset 0 2px 8px #ffffff55;color:white;font-weight:950;letter-spacing:1px;touch-action:none;user-select:none;z-index:4}
 @media(orientation:landscape) and (max-height:520px){.fire-button{width:78px;height:78px;right:14px;bottom:calc(10px + var(--safe-bottom))}}
+
+.map-button{position:absolute;left:50%;bottom:calc(22px + var(--safe-bottom));transform:translateX(-50%);z-index:4;border:2px solid #7ce7ff99;border-radius:50%;width:66px;height:66px;padding:0;background:radial-gradient(circle at 35% 30%,#285d89,#101f3b);box-shadow:0 0 18px #45cfff55;color:#bdf6ff;font-size:11px;font-weight:900}
+.sector-map{position:absolute;inset:52px 0 0;z-index:8;display:grid;place-items:center;padding:12px;background:#000b}
+.sector-map-panel{width:min(92vw,570px);max-height:90%;padding:10px;border:2px solid #7d8792;background:#05090fee;box-shadow:0 12px 35px #000c}
+.sector-map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 9px;color:#d7e9f5;font-size:13px}
+.sector-map-head button{padding:5px 11px;background:#333d48}
+.sector-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;aspect-ratio:1}
+.sector-tile{position:relative;min-width:0;min-height:0;border:1px solid #777;border-radius:0;padding:5px 2px;background:#020508;color:#d6d6d6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sector-tile.current{border:2px solid #c3b52b;background:#191806}
+.sector-enemy{font-size:clamp(10px,2.5vw,15px);color:#e6d34d}
+.sector-coord{font-size:clamp(9px,2.2vw,12px);color:#9ca3aa}
+.sector-boss{font-size:8px;color:#e7d44b}
+.sector-player{font-size:9px;color:#54d8ff;font-weight:900}
+.sector-map-note{text-align:center;margin:8px 0 1px;color:#9ec7b0;font-size:12px}
+@media(orientation:landscape) and (max-height:520px){.map-button{width:54px;height:54px;bottom:10px}.sector-map{inset:42px 0 0}}
