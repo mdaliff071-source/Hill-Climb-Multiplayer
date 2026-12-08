@@ -186,59 +186,47 @@ addEventListener("keyup", e => {
 
 // Draw one of five cars from the transparent sprite sheet.
 function drawCar(px,groundY,a,label,selectedCar=0){
- if(Number(selectedCar)===5){ctx.save();ctx.translate(px,groundY);ctx.rotate(a*.25);if(moonlanderImg.complete&&moonlanderImg.naturalWidth>0){ctx.drawImage(moonlanderImg,-67,-52,134,78);}ctx.restore();ctx.fillStyle="#172033";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText(label,px,groundY-59);return;}
- ctx.save();ctx.translate(px,groundY-16);ctx.rotate(a);
- const index=Math.max(0,Math.min(4,Number(selectedCar)||0));
- if(carsImg.complete&&carsImg.naturalWidth>=400)ctx.drawImage(carsImg,index*80,0,80,64,-36,-28,72,58);
- else{ctx.fillStyle=["#e33b32","#1687e8","#ffd12e","#6bdc32","#a64de8"][index];ctx.fillRect(-28,-20,56,25);}
- ctx.restore();ctx.fillStyle="#172033";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText(label,px,groundY-48);
+ const moon=Number(selectedCar)===5;
+ ctx.save();ctx.translate(px,groundY-(moon?0:16));ctx.rotate(moon?a*.25:a);
+ if(moon){
+   if(moonlanderImg.complete&&moonlanderImg.naturalWidth>0)ctx.drawImage(moonlanderImg,-67,-52,134,78);
+   else if(carsImg.complete&&carsImg.naturalWidth>=400)ctx.drawImage(carsImg,0,0,80,64,-48,-34,96,68);
+   else{ctx.fillStyle="#e33b32";ctx.fillRect(-34,-19,68,30);ctx.fillStyle="#26384a";ctx.fillRect(-23,-27,46,12);}
+ }else{
+   const index=Math.max(0,Math.min(4,Number(selectedCar)||0));
+   if(carsImg.complete&&carsImg.naturalWidth>=400)ctx.drawImage(carsImg,index*80,0,80,64,-36,-28,72,58);
+   else{ctx.fillStyle=["#e33b32","#1687e8","#ffd12e","#6bdc32","#a64de8"][index];ctx.fillRect(-28,-20,56,25);}
+ }
+ ctx.restore();ctx.fillStyle="#172033";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText(label,px,groundY-(moon?59:48));
 }
 
 // Draw terrain with the curved surface PNG.
 function drawTerrain(w,h){
-  const start=Math.floor(cameraX/24)*24,end=cameraX+w+24,step=24;
-  const screenX=worldX=>worldX-cameraX;
-  // Terrain silhouette is the physical track; its visible surface uses PNG texture.
-  ctx.beginPath();
-  ctx.moveTo(0,h+80);
-  for(let px=start;px<=end;px+=step)ctx.lineTo(screenX(px),terrain(px)+12);
-  ctx.lineTo(w,h+80);
-  ctx.closePath();
-  const dirt=ctx.createLinearGradient(0,h*.38,0,h+80);
-  dirt.addColorStop(0,stageThemes[stageIndex].dirt1);
-  dirt.addColorStop(1,stageThemes[stageIndex].dirt2);
-  ctx.fillStyle=dirt;
-  ctx.fill();
+  const step=16,start=Math.floor(cameraX/step)*step,end=cameraX+w+step;
+  const sx=worldX=>worldX-cameraX;
   const groundKey=stageIndex===2?"snow":stageIndex===3?"lava":stageIndex===4?"purple":"grass";
-  const pattern=groundPatterns[groundKey];
-  if(pattern){
-    ctx.save();
-    ctx.beginPath();ctx.moveTo(0,h+80);
-    for(let px=start;px<=end;px+=step)ctx.lineTo(screenX(px),terrain(px)+12);
-    ctx.lineTo(w,h+80);ctx.closePath();ctx.clip();
-    ctx.globalAlpha=stageIndex===3?.88:.72;
-    ctx.fillStyle=pattern;ctx.fillRect(0,0,w,h+80);
-    ctx.restore();
-  }
-  // Repeating surface.png follows the actual slopes; no hand-painted road segments.
+  const pattern=groundPatterns[groundKey]||null;
+  ctx.save();ctx.globalAlpha=1;
+  ctx.beginPath();ctx.moveTo(sx(start),h+100);
+  for(let px=start;px<=end;px+=step)ctx.lineTo(sx(px),terrain(px)+12);
+  ctx.lineTo(sx(end),h+100);ctx.closePath();
+  ctx.fillStyle=stageThemes[stageIndex].dirt2;ctx.fill();
+  if(pattern){ctx.save();ctx.clip();ctx.globalAlpha=.92;ctx.fillStyle=pattern;ctx.fillRect(0,0,w,h+100);ctx.restore();}
+  else{ctx.save();ctx.clip();ctx.globalAlpha=.45;ctx.fillStyle=stageThemes[stageIndex].dirt1;ctx.fillRect(0,0,w,h+100);ctx.restore();}
+  ctx.restore();
   if(surfaceImg.complete&&surfaceImg.naturalWidth>0){
     for(let px=start;px<end;px+=step){
-      const nx=Math.min(px+step,end),y1=terrain(px),y2=terrain(nx);
-      const dx=nx-px,dy=y2-y1,len=Math.hypot(dx,dy)+2;
-      ctx.save();ctx.translate((px+nx)*.5-cameraX,(y1+y2)*.5);
-      ctx.rotate(Math.atan2(dy,dx));
-      ctx.drawImage(surfaceImg,-len*.5,-5,len,11);
-      ctx.restore();
+      const nx=Math.min(px+step,end),y1=terrain(px),y2=terrain(nx),dx=nx-px,dy=y2-y1,len=Math.hypot(dx,dy)+4;
+      ctx.save();ctx.globalAlpha=1;ctx.translate((px+nx)*.5-cameraX,(y1+y2)*.5);ctx.rotate(Math.atan2(dy,dx));ctx.drawImage(surfaceImg,-len*.5,-6,len,12);ctx.restore();
     }
   }
-  ctx.beginPath();
-  for(let px=start;px<=end;px+=step){if(px===start)ctx.moveTo(screenX(px),terrain(px)-1);else ctx.lineTo(screenX(px),terrain(px)-1);}
-  ctx.strokeStyle=stageThemes[stageIndex].edge;ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
+  ctx.beginPath();for(let px=start;px<=end;px+=step){if(px===start)ctx.moveTo(sx(px),terrain(px)-2);else ctx.lineTo(sx(px),terrain(px)-2);}
+  ctx.strokeStyle=stageThemes[stageIndex].edge;ctx.lineWidth=4;ctx.lineJoin="round";ctx.stroke();
 }
-
 function frame(t) {
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
+  requestAnimationFrame(frame);
+  const w = canvas.clientWidth || canvas.getBoundingClientRect().width || 720;
+  const h = canvas.clientHeight || canvas.getBoundingClientRect().height || 600;
   const dt = Math.min(.04, (t - (frame.last || t)) / 1000);
   frame.last = t;
 
@@ -342,7 +330,6 @@ function frame(t) {
     }));
   }
 
-  requestAnimationFrame(frame);
 }
 
 document.getElementById("restartGame").addEventListener("click",()=>{if(stageComplete){stageIndex=(stageIndex+1)%stageNames.length;stageSelect.value=String(stageIndex);stageSelect.dispatchEvent(new Event("change"));return;}x=100;y=0;speed=0;angle=0;fuel=100;gameOver=false;gas=false;brake=false;collectedFuelIds.clear();gameOverlay.hidden=true;updateFuelHud();});

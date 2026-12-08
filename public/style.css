@@ -469,3 +469,9 @@ main{isolation:isolate}
 
 /* Canvas must fill the full playfield; the PNG road/terrain are drawn above its sky. */
 #game{background:#8bd7f5;}
+
+/* Keep canvas as the full-size bottom game layer. */
+main{height:calc(100dvh - 85px);min-height:360px;position:relative;overflow:hidden}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;background:#8bd7f5}
+#hud,#chatPanel,#controls,#gameOverlay{z-index:3}
+#controls{z-index:5}
