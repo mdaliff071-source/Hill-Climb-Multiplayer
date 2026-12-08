@@ -9,7 +9,7 @@ const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesI
 const gasButtonImg=new Image(),brakeButtonImg=new Image(),boostButtonImg=new Image();
 gasButtonImg.src="ui-assets/button_gas_texture.png";brakeButtonImg.src="ui-assets/button_brake_texture.png";boostButtonImg.src="ui-assets/button_boost_texture.png";
 const uiAssets={};
-for(const [key,file] of Object.entries({nightSky:"background_night_sky.png",mountains:"background_mountains.png",moon:"night_moon.png",grass:"ground_grass_tile.png",snow:"ground_snow_tile.png",lava:"ground_lava_tile.png",purple:"ground_purple_tile.png",water:"ground_water_tile.png",coinPickup:"coin_pickup.png",fuelPickup:"fuel_pickup.png"})){
+for(const [key,file] of Object.entries({nightSky:"background_night_sky.png",moon:"night_moon.png",grass:"ground_grass_tile.png",snow:"ground_snow_tile.png",lava:"ground_lava_tile.png",purple:"ground_purple_tile.png",water:"ground_water_tile.png",coinPickup:"coin_pickup.png",fuelPickup:"fuel_pickup.png"})){
  const img=new Image();img.src="ui-assets/"+file;uiAssets[key]=img;
 }
 const cloudAssets=["cloud_1.png","cloud_2.png","cloud_3.png","cloud_4.png"].map(file=>{const img=new Image();img.src="ui-assets/"+file;return img;});
