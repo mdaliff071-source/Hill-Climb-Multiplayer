@@ -7,7 +7,15 @@ const distanceText = document.getElementById("distance");
 // PNG assets
 const surfaceImg=new Image(),carsImg=new Image(),coinImg=new Image(),lavaFramesImg=new Image(),moonlanderImg=new Image(),mountainImg=new Image(),cloudImg=new Image(),fuelCanImg=new Image();
 const gasButtonImg=new Image(),brakeButtonImg=new Image(),boostButtonImg=new Image();
-gasButtonImg.src="button_gas.png";brakeButtonImg.src="button_brake.png";boostButtonImg.src="button_boost.png";
+gasButtonImg.src="ui-assets/button_gas_texture.png";brakeButtonImg.src="ui-assets/button_brake_texture.png";boostButtonImg.src="ui-assets/button_boost_texture.png";
+const uiAssets={};
+for(const [key,file] of Object.entries({nightSky:"background_night_sky.png",mountains:"background_mountains.png",moon:"night_moon.png",grass:"ground_grass_tile.png",snow:"ground_snow_tile.png",lava:"ground_lava_tile.png",purple:"ground_purple_tile.png",water:"ground_water_tile.png",coinPickup:"coin_pickup.png",fuelPickup:"fuel_pickup.png"})){
+ const img=new Image();img.src="ui-assets/"+file;uiAssets[key]=img;
+}
+const cloudAssets=["cloud_1.png","cloud_2.png","cloud_3.png","cloud_4.png"].map(file=>{const img=new Image();img.src="ui-assets/"+file;return img;});
+const groundPatterns={};
+for(const key of ["grass","snow","lava","purple","water"])uiAssets[key].onload=()=>{groundPatterns[key]=ctx.createPattern(uiAssets[key],"repeat");};
+
 function applyControlPng(buttonId,img){const button=document.getElementById(buttonId);if(button&&img){button.style.backgroundImage=`url("${img.src}")`;button.style.backgroundRepeat="no-repeat";button.style.backgroundPosition="center";button.style.backgroundSize="contain";button.style.backgroundColor="transparent";}}
 for(const [id,img] of [["gas",gasButtonImg],["brake",brakeButtonImg],["boost",boostButtonImg]]){img.onload=()=>applyControlPng(id,img);applyControlPng(id,img);}
 surfaceImg.src="surface.png";carsImg.src="cars.png";coinImg.src="coin.png";moonlanderImg.src="moonlander.png?v=moonlander-png-1";mountainImg.src="mountain.png";cloudImg.src="cloud.png";fuelCanImg.src="fuel_can.png";
@@ -205,6 +213,14 @@ function drawTerrain(w, h) {
   dirt.addColorStop(1,theme.dirt2);
   ctx.fillStyle=dirt;
   ctx.fill();
+  const groundKey=stageIndex===2?"snow":stageIndex===3?"lava":stageIndex===4?"purple":"grass";
+  const groundPattern=groundPatterns[groundKey];
+  if(groundPattern){
+    ctx.save();ctx.beginPath();ctx.moveTo(screenX(start),h+80);
+    for(let px=start;px<=end;px+=step)ctx.lineTo(screenX(px),terrain(px)+12);
+    ctx.lineTo(screenX(end),h+80);ctx.closePath();ctx.clip();
+    ctx.globalAlpha=stageIndex===3?.34:.48;ctx.fillStyle=groundPattern;ctx.fillRect(screenX(start),0,end-start,h+80);ctx.restore();
+  }
 
   // Rotate short surface-texture pieces to follow each slope.
   if(surfaceImg.complete && surfaceImg.naturalWidth>0){
@@ -273,33 +289,27 @@ function frame(t) {
 
   ctx.clearRect(0, 0, w, h);
 
-  const theme=stageThemes[stageIndex];
-  const sky=ctx.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,theme.sky1);sky.addColorStop(1,theme.sky2);
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
-
-  // PNG parallax scenery: drifting clouds and distant mountain silhouettes.
-  if(cloudImg.complete&&cloudImg.naturalWidth>0){
-    ctx.save();ctx.globalAlpha=.88;
-    const cloudW=112,cloudH=70,cloudOffset=(t*.012)%(cloudW*2);
-    for(let i=-1;i<Math.ceil(w/(cloudW*2))+2;i++){
-      const cx=i*cloudW*2-cloudOffset+(i%2)*42;
-      ctx.drawImage(cloudImg,cx,h*.10+(i%3)*h*.045,cloudW,cloudH);
-    }
-    ctx.restore();
+  const theme=stageThemes[stageIndex],night=stageIndex===4;
+  const skyImage=night?uiAssets.nightSky:null;
+  if(skyImage&&skyImage.complete&&skyImage.naturalWidth>0)ctx.drawImage(skyImage,0,0,w,h);
+  else{const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,theme.sky1);sky.addColorStop(1,theme.sky2);ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);}
+  ctx.save();ctx.globalAlpha=.9;
+  for(let i=-1;i<Math.ceil(w/190)+3;i++){
+    const img=cloudAssets[(i+cloudAssets.length*4)%cloudAssets.length],cw=92+((i%3)+3)%3*18,ch=cw*.52,offset=(t*.009)%(cw*2);
+    if(img&&img.complete&&img.naturalWidth>0)ctx.drawImage(img,i*190-offset+(i%2)*42,h*.10+((i+4)%3)*h*.045,cw,ch);
+    else if(cloudImg.complete&&cloudImg.naturalWidth>0)ctx.drawImage(cloudImg,i*190-offset,h*.13,cw,ch);
   }
-  if(mountainImg.complete&&mountainImg.naturalWidth>0){
-    ctx.save();ctx.globalAlpha=.92;
-    const mountainW=256,mountainH=224,mountainOffset=(cameraX*.12)%mountainW;
-    for(let i=-1;i<Math.ceil(w/mountainW)+2;i++)ctx.drawImage(mountainImg,i*mountainW-mountainOffset,h*.43,mountainW,mountainH);
-    ctx.restore();
+  ctx.restore();
+  const mountainAsset=uiAssets.mountains;
+  if(mountainAsset&&mountainAsset.complete&&mountainAsset.naturalWidth>0){
+    ctx.save();ctx.globalAlpha=.94;const mw=Math.max(240,Math.min(360,mountainAsset.naturalWidth)),mh=mw*mountainAsset.naturalHeight/mountainAsset.naturalWidth,mo=(cameraX*.10)%mw;
+    for(let i=-1;i<Math.ceil(w/mw)+2;i++)ctx.drawImage(mountainAsset,i*mw-mo,h*.42,mw,mh);ctx.restore();
+  }else if(mountainImg.complete&&mountainImg.naturalWidth>0){
+    ctx.save();ctx.globalAlpha=.92;const mw=256,mh=224,mo=(cameraX*.12)%mw;
+    for(let i=-1;i<Math.ceil(w/mw)+2;i++)ctx.drawImage(mountainImg,i*mw-mo,h*.43,mw,mh);ctx.restore();
   }
-
-  ctx.fillStyle=theme.sun;
-  ctx.beginPath();
-  ctx.arc(w - 65, 65, 28, 0, Math.PI * 2);
-  ctx.fill();
+  if(night&&uiAssets.moon.complete&&uiAssets.moon.naturalWidth>0)ctx.drawImage(uiAssets.moon,w-112,28,64,64);
+  else{ctx.fillStyle=theme.sun;ctx.beginPath();ctx.arc(w-65,65,28,0,Math.PI*2);ctx.fill();}
 
   drawTerrain(w, h);
   if(stageIndex===3){
@@ -357,7 +367,7 @@ function frame(t) {
    const canX=900+i*900;if(collectedFuelIds.has(i))continue;
    const canY=terrain(canX)-35;
    if(Math.abs(x-canX)<28){collectedFuelIds.add(i);fuel=Math.min(100,fuel+32);continue;}
-   const sx=canX-cameraX;if(sx>-25&&sx<w+25){if(fuelCanImg.complete&&fuelCanImg.naturalWidth>0)ctx.drawImage(fuelCanImg,sx-13,canY-17,26,34);else{ctx.save();ctx.translate(sx,canY);ctx.fillStyle="#e94c43";ctx.fillRect(-8,-12,16,20);ctx.fillStyle="#ffd66b";ctx.fillRect(-4,-16,8,5);ctx.fillStyle="#fff3d2";ctx.fillRect(-4,-5,8,7);ctx.restore();}}
+   const sx=canX-cameraX;if(sx>-25&&sx<w+25){if(uiAssets.fuelPickup.complete&&uiAssets.fuelPickup.naturalWidth>0)ctx.drawImage(uiAssets.fuelPickup,sx-14,canY-18,28,36);else if(fuelCanImg.complete&&fuelCanImg.naturalWidth>0)ctx.drawImage(fuelCanImg,sx-13,canY-17,26,34);else{ctx.save();ctx.translate(sx,canY);ctx.fillStyle="#e94c43";ctx.fillRect(-8,-12,16,20);ctx.fillStyle="#ffd66b";ctx.fillRect(-4,-16,8,5);ctx.fillStyle="#fff3d2";ctx.fillRect(-4,-5,8,7);ctx.restore();}}
   }
   updateFuelHud();
 
@@ -367,7 +377,7 @@ function frame(t) {
    const coinY=terrain(coinX)-42;
    if(Math.abs(x-coinX)<25){collectedCoinIds.add(i);coinBalance++;localStorage.setItem("hcm_coins",String(coinBalance));localStorage.setItem("hcm_collected_"+stageIndex,JSON.stringify([...collectedCoinIds]));coinCountText.textContent=String(coinBalance);continue;}
    const screenX=coinX-cameraX;
-   if(screenX>-30&&screenX<w+30&&coinImg.complete&&coinImg.naturalWidth>0)ctx.drawImage(coinImg,screenX-13,coinY-13,26,26);
+   if(screenX>-30&&screenX<w+30){if(uiAssets.coinPickup.complete&&uiAssets.coinPickup.naturalWidth>0)ctx.drawImage(uiAssets.coinPickup,screenX-14,coinY-14,28,28);else if(coinImg.complete&&coinImg.naturalWidth>0)ctx.drawImage(coinImg,screenX-13,coinY-13,26,26);}
   }
 
   positionText.textContent = `Players: ${players.filter(p => (p.stageIndex || 0) === stageIndex).length || 1}`;

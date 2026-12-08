@@ -413,3 +413,16 @@ main{isolation:isolate}
 #controls button[hidden]{display:none!important}
 #mainMenu{z-index:1000}
 \n/* Moonlander garage preview */\n#carPreview{background-repeat:no-repeat;background-position:center;background-size:500% 100%}\n
+/* Separate UI texture PNGs */
+#hud span{background-image:url("ui-assets/ui_hud_distance.png");background-size:100% 100%;background-repeat:no-repeat;border:1px solid #ffffff30;text-shadow:0 1px 2px #101827}
+#hud #position{background-image:url("ui-assets/ui_players_panel.png")}
+#hud #distance{background-image:url("ui-assets/ui_hud_distance.png")}
+#hud #coinCount{background-image:url("ui-assets/ui_hud_coin.png")}
+#hud #stageName{background-image:url("ui-assets/ui_hud_stage.png")}
+#fuelHud{background:url("ui-assets/ui_fuel_panel.png") center/100% 100% no-repeat;border:0;padding:8px 12px}
+#stageProgressHud{background:url("ui-assets/ui_stage_panel.png") center/100% 100% no-repeat;border:0;padding:7px 11px}
+#chatWindow{background:url("ui-assets/ui_chat_panel.png") center/100% 100% no-repeat,rgba(20,38,61,.92);border:1px solid #ffffff55}
+#stagePreview{background-image:url("ui-assets/ui_stage_panel.png");background-size:100% 100%;background-repeat:no-repeat;border:0}
+#controls #gas{background-image:url("ui-assets/button_gas_texture.png")}
+#controls #brake{background-image:url("ui-assets/button_brake_texture.png")}
+#controls #boost{background-image:url("ui-assets/button_boost_texture.png")}
