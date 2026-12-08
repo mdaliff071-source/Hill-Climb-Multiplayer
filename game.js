@@ -19,6 +19,12 @@ function draw(t){ctx.fillStyle="#071426";ctx.fillRect(0,0,w,h);const me=players.
 function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;if(!gameScreen.hidden){draw(t);if(socket&&socket.readyState===WebSocket.OPEN&&t-lastInputSent>=50){socket.send(JSON.stringify({type:"input",x:moveX,y:moveY}));lastInputSent=t;}}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 $("playButton").addEventListener("click",enterLobby);$("backMenu").addEventListener("click",()=>show("menu"));$("createRoom").addEventListener("click",createRoom);$("refreshRooms").addEventListener("click",loadRooms);$("leaveRoom").addEventListener("click",leaveRoom);
+const fullscreenButton=$("fullscreenButton");
+async function toggleFullscreen(){try{if(!document.fullscreenElement){const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(canvas.webkitRequestFullscreen)canvas.webkitRequestFullscreen();}else if(document.exitFullscreen)await document.exitFullscreen();}catch(e){roomMessage.textContent="Fullscreen is not supported by this browser. Try browser menu → Add to Home screen.";}}
+fullscreenButton.addEventListener("click",toggleFullscreen);
+function updateFullscreenLabel(){fullscreenButton.textContent=document.fullscreenElement?"⤢ EXIT":"⛶ FULL";setTimeout(resize,80);}
+document.addEventListener("fullscreenchange",updateFullscreenLabel);
+window.addEventListener("orientationchange",()=>setTimeout(resize,250));
 const joy=$("joystick"),stick=$("stick");function pointer(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,lim=38,d=Math.hypot(dx,dy)||1;if(d>lim){dx=dx/d*lim;dy=dy/d*lim}moveX=dx/lim;moveY=dy/lim;stick.style.transform="translate("+dx+"px,"+dy+"px)"}function release(){active=false;moveX=moveY=0;stick.style.transform="translate(0,0)"}joy.addEventListener("pointerdown",e=>{active=true;joy.setPointerCapture(e.pointerId);pointer(e)});joy.addEventListener("pointermove",e=>{if(active)pointer(e)});joy.addEventListener("pointerup",release);joy.addEventListener("pointercancel",release);
 addEventListener("keydown",e=>{if(["ArrowUp","w","W"].includes(e.key))moveY=-1;if(["ArrowDown","s","S"].includes(e.key))moveY=1;if(["ArrowLeft","a","A"].includes(e.key))moveX=-1;if(["ArrowRight","d","D"].includes(e.key))moveX=1});addEventListener("keyup",e=>{if(["ArrowUp","w","W","ArrowDown","s","S"].includes(e.key))moveY=0;if(["ArrowLeft","a","A","ArrowRight","d","D"].includes(e.key))moveX=0});
 setConnection("READY");show("menu");
