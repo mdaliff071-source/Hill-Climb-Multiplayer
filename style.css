@@ -13,3 +13,6 @@ footer{height:25px;min-height:25px;flex:none;text-align:center;padding:5px;font-
 [hidden]{display:none!important}
 @media(max-width:420px){.create-row{align-items:stretch;flex-direction:column}.create-row button{width:100%}.panel{padding:14px}.menu-screen{padding:14px}.hero{padding:20px 18px}.gamebar{font-size:11px}.gamebar .ghost{padding:7px 8px}.bar-actions{gap:5px}}
 @media(orientation:landscape) and (max-height:520px){.topbar{height:42px;min-height:42px}.brand{font-size:17px}.gamebar{height:42px;min-height:42px}.game-hud{top:50px}.hint{top:88px}.joystick{width:88px;height:88px;bottom:calc(8px + var(--safe-bottom));left:calc(10px + var(--safe-left,0px))}.stick{width:40%;height:40%;left:30%;top:30%}footer{height:18px;min-height:18px;padding:2px;font-size:8px}}
+
+.fire-button{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(28px + var(--safe-bottom));width:clamp(72px,19vw,94px);height:clamp(72px,19vw,94px);border-radius:50%;border:2px solid #ff9aa8aa;background:radial-gradient(circle at 35% 30%,#ff9b75,#d83258 72%);box-shadow:0 0 24px #ff476655,inset 0 2px 8px #ffffff55;color:white;font-weight:950;letter-spacing:1px;touch-action:none;user-select:none;z-index:4}
+@media(orientation:landscape) and (max-height:520px){.fire-button{width:78px;height:78px;right:14px;bottom:calc(10px + var(--safe-bottom))}}
