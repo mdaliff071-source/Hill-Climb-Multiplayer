@@ -2,7 +2,7 @@ import { updateBots } from "./bot.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const COLORS=["#58d8ff","#ffbd59","#a78bfa","#70e1a1","#ff7b93","#f4e77b"];
 const BOT_NAMES=["Rogue","Nova","Viper","Comet","Phantom"];
-const ARENA_HALF=30000, SECTOR_COUNT=5, SECTOR_SIZE=12000, ENEMIES_PER_SECTOR=1, SAFE_X=0, SAFE_Y=-250, SAFE_RADIUS=1800;
+const ARENA_HALF=6000, SECTOR_COUNT=5, SECTOR_SIZE=2400, ENEMIES_PER_SECTOR=1, SAFE_X=0, SAFE_Y=-250, SAFE_RADIUS=550;
 export default {async fetch(request,env){const url=new URL(request.url);if(url.pathname.startsWith("/api/")||url.pathname==="/ws"){const id=env.FLEET_ROOMS.idFromName("fleet-global-lobby");return env.FLEET_ROOMS.get(id).fetch(request)}return env.ASSETS.fetch(request)}};
 export class FleetRooms{
  constructor(state,env){this.state=state;this.env=env;this.tickScheduled=false;this.worlds=new Map()}
