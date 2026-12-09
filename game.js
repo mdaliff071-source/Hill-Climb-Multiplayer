@@ -50,7 +50,6 @@ for(const p of renderPlayers){
    ctx.fillStyle="#bff6ff";ctx.fillRect(12,-1.5,7,3);
    ctx.restore();
  }
- ctx.restore();
  ctx.fillStyle="#ffffff";ctx.font="bold 12px system-ui";ctx.textAlign="center";
  ctx.shadowColor="#000000";ctx.shadowBlur=3;
  ctx.fillText((p.name||"Pilot")+" · Lv "+(p.level||1),q.x,q.y-30);
