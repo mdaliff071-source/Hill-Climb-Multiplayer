@@ -1,5 +1,5 @@
 export function updateBots(world,players,dt,now,addShot){
- const HALF=30000,SIZE=12000,RANGE=180,ATTACK=65,SAFE_X=0,SAFE_Y=-250,SAFE_RADIUS=1800;
+ const HALF=6000,SIZE=2400,RANGE=180,ATTACK=65,SAFE_X=0,SAFE_Y=-250,SAFE_RADIUS=550;
  for(const e of world.enemies){
   const minX=-HALF+e.sx*SIZE+100,maxX=minX+SIZE-200,minY=-HALF+e.sy*SIZE+100,maxY=minY+SIZE-200;
   const target=players.filter(p=>!p.respawnAt&&Math.hypot(p.x-SAFE_X,p.y-SAFE_Y)>SAFE_RADIUS&&Math.hypot(p.x-SAFE_X,p.y-SAFE_Y)>SAFE_RADIUS&&Math.max(0,Math.min(4,Math.floor((p.x+HALF)/SIZE)))===e.sx&&Math.max(0,Math.min(4,Math.floor((p.y+HALF)/SIZE)))===e.sy&&Math.hypot(p.x-e.x,p.y-e.y)<=RANGE).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
