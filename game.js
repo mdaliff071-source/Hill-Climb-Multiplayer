@@ -56,6 +56,7 @@ for(const p of renderPlayers){
  ctx.shadowBlur=0;
  if(p.respawnAt){ctx.fillStyle="#ffb2bd";ctx.fillText("RESPAWNING",q.x,q.y+34)}
 }
+}
 function sendInput(){if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify({type:"input",x:moveX,y:moveY,fire}));lastInputSent=performance.now()}}
 let lastDraw=0;function frame(t){if(!gameScreen.hidden&&t-lastDraw>=50){lastDraw=t;draw(t)}if(!gameScreen.hidden&&t-lastInputSent>=125)sendInput();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 $("playButton").addEventListener("click",enterLobby);$("backMenu").addEventListener("click",()=>show("menu"));$("createRoom").addEventListener("click",createRoom);$("refreshRooms").addEventListener("click",loadRooms);$("leaveRoom").addEventListener("click",leaveRoom);
