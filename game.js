@@ -35,19 +35,20 @@ for(const p of renderPlayers){
  if(q.x<-70||q.x>w+70||q.y<-70||q.y>h+70)continue;
  let targetAngle=p.angle||0,best=Infinity;
  for(const e of enemies){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<best){best=d;targetAngle=Math.atan2(e.y-p.y,e.x-p.x)}}
- ctx.save();ctx.translate(q.x,q.y);
- // Draw the bright central ship first so it remains visible on older Android browsers.
- ctx.fillStyle="#102b45";ctx.strokeStyle="#ffffff";ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.fillStyle=p.color||"#54cfff";ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
- // Eight visible radial weapons; use fillRect (no roundRect dependency).
+ // Angular spacecraft hull, not a circular body.
+ ctx.save();ctx.translate(q.x,q.y);ctx.rotate(p.angle||0);
+ ctx.fillStyle="#102b45";ctx.strokeStyle="#ffffff";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(23,0);ctx.lineTo(-13,-12);ctx.lineTo(-8,0);ctx.lineTo(-13,12);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle=p.color||"#54cfff";ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-9,-8);ctx.lineTo(-5,0);ctx.lineTo(-9,8);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#ffffff";ctx.fillRect(1,-2,7,4);ctx.restore();
+ // Eight detached gun pods orbit outside the hull and independently aim at the nearest enemy.
  for(let k=0;k<8;k++){
-   const mount=k*Math.PI/4,mx=Math.cos(mount)*16,my=Math.sin(mount)*16;
-   ctx.save();ctx.translate(mx,my);ctx.rotate(targetAngle-mount);
-   ctx.fillStyle="#19334d";ctx.strokeStyle="#ffffff";ctx.lineWidth=1.5;
-   ctx.fillRect(-3,-5,22,10);ctx.strokeRect(-3,-5,22,10);
-   ctx.fillStyle="#bff6ff";ctx.fillRect(15,-2,8,4);ctx.restore();
+   const orbit=k*Math.PI/4,mx=Math.cos(orbit)*37,my=Math.sin(orbit)*37;
+   ctx.save();ctx.translate(q.x+mx,q.y+my);ctx.rotate(targetAngle);
+   ctx.fillStyle="#19334d";ctx.strokeStyle="#ffffff";ctx.lineWidth=1.4;
+   ctx.fillRect(-5,-4,20,8);ctx.strokeRect(-5,-4,20,8);
+   ctx.fillStyle="#bff6ff";ctx.fillRect(12,-1.5,7,3);
+   ctx.restore();
  }
  ctx.restore();
  ctx.fillStyle="#ffffff";ctx.font="bold 12px system-ui";ctx.textAlign="center";
@@ -64,7 +65,7 @@ const fullscreenButton=$("fullscreenButton");async function toggleFullscreen(){t
 const joy=$("joystick"),stick=$("stick");function pointer(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,lim=38,d=Math.hypot(dx,dy)||1;if(d>lim){dx=dx/d*lim;dy=dy/d*lim}moveX=dx/lim;moveY=dy/lim;stick.style.transform="translate("+dx+"px,"+dy+"px)"}function release(){active=false;moveX=moveY=0;stick.style.transform="translate(0,0)"}joy.addEventListener("pointerdown",e=>{active=true;joy.setPointerCapture(e.pointerId);pointer(e)});joy.addEventListener("pointermove",e=>{if(active)pointer(e)});joy.addEventListener("pointerup",release);joy.addEventListener("pointercancel",release);
 
 const mapButton=$("mapButton"),sectorMap=$("sectorMap"),sectorGrid=$("sectorGrid");
-function playerSector(){const me=players.find(p=>p.id===myId)||players[0]||{x:0,y:0};return{sx:Math.max(0,Math.min(4,Math.floor((me.x+50000)/20000))),sy:Math.max(0,Math.min(4,Math.floor((me.y+50000)/20000)))}}
+function playerSector(){const me=players.find(p=>p.id===myId)||players[0]||{x:0,y:0};return{sx:Math.max(0,Math.min(4,Math.floor((me.x+30000)/12000))),sy:Math.max(0,Math.min(4,Math.floor((me.y+30000)/12000)))}}
 function openSectorMap(){sectorGrid.innerHTML="";const here=playerSector();for(let sy=0;sy<5;sy++)for(let sx=0;sx<5;sx++){const tile=document.createElement("button");tile.type="button";tile.className="sector-tile"+(sx===here.sx&&sy===here.sy?" current":"");const count=enemies.filter(e=>e.sx===sx&&e.sy===sy).length;const boss=enemies.some(e=>e.sx===sx&&e.sy===sy&&/boss/i.test(e.name));tile.innerHTML='<span class="sector-enemy">♛ '+count+'</span><span class="sector-coord">'+sx+','+sy+'</span>'+(boss?'<span class="sector-boss">BOSS</span>':"")+(sx===here.sx&&sy===here.sy?'<span class="sector-player">YOU</span>':"");tile.addEventListener("click",()=>{if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"sector_jump",sx,sy}));sectorMap.hidden=true});sectorGrid.append(tile)}sectorMap.hidden=false}
 mapButton.addEventListener("click",openSectorMap);$("closeMap").addEventListener("click",()=>sectorMap.hidden=true);sectorMap.addEventListener("click",e=>{if(e.target===sectorMap)sectorMap.hidden=true});
 const fireButton=$("fireButton");fireButton.addEventListener("pointerdown",e=>{e.preventDefault();fire=true;sendInput();try{fireButton.setPointerCapture(e.pointerId)}catch{}});function stopFire(){fire=false;sendInput()}document.addEventListener("pointerup",stopFire);document.addEventListener("pointercancel",stopFire);
