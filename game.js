@@ -26,7 +26,36 @@ for(const p of planets)drawPlanet(p,cx,cy);
 for(const o of orbs){const q=worldPoint(o.x,o.y,cx,cy);if(q.x<-12||q.x>w+12||q.y<-12||q.y>h+12)continue;ctx.save();ctx.shadowBlur=0;ctx.fillStyle="#68f1ff";ctx.beginPath();ctx.arc(q.x,q.y,7+Math.sin(t/160+o.x)*1.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#c8fbff";ctx.beginPath();ctx.arc(q.x-2,q.y-2,2,0,Math.PI*2);ctx.fill();ctx.restore()}
 for(const s of shots){const q=worldPoint(s.x,s.y,cx,cy);if(q.x<-20||q.x>w+20||q.y<-20||q.y>h+20)continue;ctx.save();ctx.strokeStyle=s.team==="player"?"#65e9ff":"#ff617b";ctx.lineWidth=3;ctx.shadowBlur=0;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x-s.vx*.035,q.y-s.vy*.035);ctx.stroke();ctx.restore()}
 for(const e of enemies){const q=worldPoint(e.x,e.y,cx,cy);if(q.x<-45||q.x>w+45||q.y<-45||q.y>h+45)continue;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(e.angle||0);ctx.shadowBlur=0;ctx.fillStyle=e.color;ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(-12,-11);ctx.lineTo(-7,0);ctx.lineTo(-12,11);ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle="#452333";ctx.fillRect(q.x-16,q.y-20,32,4);ctx.fillStyle="#ff647b";ctx.fillRect(q.x-16,q.y-20,32*(e.hp/e.maxHp),4);ctx.fillStyle="#ffc5ce";ctx.font="10px system-ui";ctx.textAlign="center";ctx.fillText(e.name,q.x,q.y-26)}
-for(const p of players){const q=worldPoint(p.x,p.y,cx,cy);if(q.x<-70||q.x>w+70||q.y<-70||q.y>h+70)continue;let targetAngle=p.angle||0,best=Infinity;for(const e of enemies){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<best){best=d;targetAngle=Math.atan2(e.y-p.y,e.x-p.x)}}ctx.save();ctx.translate(q.x,q.y);for(let k=0;k<8;k++){const mount=k*Math.PI/4;ctx.save();ctx.rotate(targetAngle);const mx=Math.cos(mount)*15,my=Math.sin(mount)*15;ctx.translate(mx,my);ctx.fillStyle="#263d56";ctx.strokeStyle=p.color||"#54cfff";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-3,-5,20,10,3);ctx.fill();ctx.stroke();ctx.fillStyle="#d9f7ff";ctx.fillRect(11,-2,8,4);ctx.restore()}ctx.fillStyle="#142b45";ctx.strokeStyle=p.color||"#54cfff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=p.color||"#54cfff";ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();ctx.fillStyle="#eafaff";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle="#d9efff";ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillText((p.name||"Pilot")+" · Lv "+(p.level||1),q.x,q.y-27);if(p.respawnAt){ctx.fillStyle="#ffb2bd";ctx.fillText("RESPAWNING",q.x,q.y+30)}}}
+const renderPlayers=players.slice();
+if(!myId||!renderPlayers.some(p=>p.id===myId)){
+  renderPlayers.push({id:myId||"local-pilot",name:playerName||"Pilot",x:cx,y:cy,angle:0,color:"#54cfff",level:level||1,hp:100});
+}
+for(const p of renderPlayers){
+ const q=worldPoint(p.x,p.y,cx,cy);
+ if(q.x<-70||q.x>w+70||q.y<-70||q.y>h+70)continue;
+ let targetAngle=p.angle||0,best=Infinity;
+ for(const e of enemies){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<best){best=d;targetAngle=Math.atan2(e.y-p.y,e.x-p.x)}}
+ ctx.save();ctx.translate(q.x,q.y);
+ // Draw the bright central ship first so it remains visible on older Android browsers.
+ ctx.fillStyle="#102b45";ctx.strokeStyle="#ffffff";ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle=p.color||"#54cfff";ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
+ // Eight visible radial weapons; use fillRect (no roundRect dependency).
+ for(let k=0;k<8;k++){
+   const mount=k*Math.PI/4,mx=Math.cos(mount)*16,my=Math.sin(mount)*16;
+   ctx.save();ctx.translate(mx,my);ctx.rotate(targetAngle-mount);
+   ctx.fillStyle="#19334d";ctx.strokeStyle="#ffffff";ctx.lineWidth=1.5;
+   ctx.fillRect(-3,-5,22,10);ctx.strokeRect(-3,-5,22,10);
+   ctx.fillStyle="#bff6ff";ctx.fillRect(15,-2,8,4);ctx.restore();
+ }
+ ctx.restore();
+ ctx.fillStyle="#ffffff";ctx.font="bold 12px system-ui";ctx.textAlign="center";
+ ctx.shadowColor="#000000";ctx.shadowBlur=3;
+ ctx.fillText((p.name||"Pilot")+" · Lv "+(p.level||1),q.x,q.y-30);
+ ctx.shadowBlur=0;
+ if(p.respawnAt){ctx.fillStyle="#ffb2bd";ctx.fillText("RESPAWNING",q.x,q.y+34)}
+}
 function sendInput(){if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify({type:"input",x:moveX,y:moveY,fire}));lastInputSent=performance.now()}}
 let lastDraw=0;function frame(t){if(!gameScreen.hidden&&t-lastDraw>=50){lastDraw=t;draw(t)}if(!gameScreen.hidden&&t-lastInputSent>=125)sendInput();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 $("playButton").addEventListener("click",enterLobby);$("backMenu").addEventListener("click",()=>show("menu"));$("createRoom").addEventListener("click",createRoom);$("refreshRooms").addEventListener("click",loadRooms);$("leaveRoom").addEventListener("click",leaveRoom);
